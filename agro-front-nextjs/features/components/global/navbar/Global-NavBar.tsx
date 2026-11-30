@@ -27,10 +27,12 @@ export const GlobalNavBar = () => {
                     text-sm font-black text-[#081D18]
                     transition-transform group-hover:scale-105 mr-2
                 ">
-                    M
+                    CB
                 </span>
-                <span className="text-white">MARKET</span>
-                <span className="text-lime-300">RURAL</span>
+                <div>
+                    <span className="text-white">COR</span>
+                    <span className="text-lime-300">BENCH</span>
+                </div>
             </Link>
 
             {/* Cuentas */}

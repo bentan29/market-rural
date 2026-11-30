@@ -104,7 +104,7 @@ export const Accountsmenu = () => {
                         {/* Cabecera */}
                         <div className="rounded-sm bg-muted/60 p-3">
                             <p className="text-sm font-semibold">
-                                Bienvenido a MarketRural
+                                Bienvenido a Corbench
                             </p>
                             <p className="mt-1 text-xs text-muted-foreground">
                                 Accedé a tu cuenta o registrate para comenzar.

@@ -64,7 +64,7 @@ export function DashboardSidebar() {
                 <HugeiconsIcon icon={Globe02Icon} size={18} />
               </div>
               <div className="grid text-left leading-tight">
-                <span className="font-semibold">MarketRural</span>
+                <span className="font-semibold">Corbench</span>
                 <span className="text-xs text-sidebar-foreground/60">Ir al sitio</span>
               </div>
             </SidebarMenuButton>

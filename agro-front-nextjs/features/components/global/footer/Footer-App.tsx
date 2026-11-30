@@ -69,7 +69,7 @@ export function FooterApp() {
                 <div className="flex flex-col gap-8 border-b border-white/10 py-12 md:flex-row md:items-end md:justify-between">
                     <div className="space-y-4">
                         <span className="block w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-                            MarketRural
+                            Corbench
                         </span>
                         <p className="max-w-xl text-balance text-3xl font-bold leading-[1.1] tracking-tight md:text-4xl">
                             Toda la maquinaria rural,{" "}
@@ -122,7 +122,7 @@ export function FooterApp() {
                 {/* Barra final */}
                 <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
                     <p>
-                        © <CopyrightYear /> MarketRural. Todos los derechos reservados.
+                        © <CopyrightYear /> Corbench. Todos los derechos reservados.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

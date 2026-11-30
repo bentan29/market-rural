@@ -51,7 +51,7 @@ export function VerifyEmailCard({ token }: { token: string | null }) {
     return (
         <div className="w-full max-w-md rounded-sm border border-white/15 bg-white/5 p-8 text-white backdrop-blur-md">
             <span className="block w-fit border-l-2 border-brand pl-3 text-xs font-semibold tracking-[0.25em] text-white/80 uppercase">
-                MarketRural
+                Corbench
             </span>
 
             {state.status === "success" ? (

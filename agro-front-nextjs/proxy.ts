@@ -4,12 +4,17 @@
  * ╚══════════════════════════════════════════════════════════════════════╝
  *
  * Se ejecuta ANTES de renderizar cada página (en Next 15 o anterior este
- * archivo se llama middleware.ts). Resuelve cuatro cosas:
+ * archivo se llama middleware.ts). Resuelve tres cosas:
  *
  *   1. RENOVAR la sesión en silencio cuando el access token venció.
  *   2. PROTEGER las rutas privadas (si no hay sesión, al login).
- *   3. EVITAR que alguien ya logueado vea el login o el registro.
- *   4. FILTRAR el panel de admin por rol.
+ *   3. FILTRAR el panel de admin por rol.
+ *
+ * CAMBIO: antes también evitaba que alguien logueado viera el login o el
+ * registro. Eso ahora lo hace cada página (RedirectIfLoggedIn), preguntándole
+ * al backend: el proxy solo mira el JWT y no sabe si el usuario sigue
+ * existiendo. Con cookies "vivas" de un usuario borrado o una sesión
+ * revocada, mandar al dashboard provocaba un rebote dashboard <-> login.
  *
  * ── Las dos cookies ─────────────────────────────────────────────────────
  *   accessToken    JWT de vida corta (15 min). Es el que dice "quién sos".
@@ -31,8 +36,7 @@
  * ── Los tres estados que calcula ────────────────────────────────────────
  *   hasSession      Sesión CONFIRMADA (access vigente en mano).
  *   sessionPending  Probable pero no confirmada (carrera, prefetch, Nest
- *                   caído). Se trata como logueado para NO desloguear a
- *                   nadie por un problema temporal.
+ *                   caído).
  *   anónimo         Ninguna de las dos.
  *
  * ⚠️  Esto es solo navegación (qué pantalla mostrar). La seguridad real de
@@ -57,9 +61,6 @@ const PROTECTED_ROUTES = [
     '/cuenta',
     '/favoritos',
 ]
-
-// Rutas "solo para anónimos". Si ya tenés sesión no tiene sentido mostrarlas.
-const AUTH_ROUTES = ['/login', '/registrarme']
 
 // Panel de administración: exige sesión Y rol ADMIN.
 const ADMIN_ROUTES = ['/admin']
@@ -177,7 +178,7 @@ async function refreshSession( refreshToken: string ): Promise<RefreshResult> {
 
         // ── 401: ¿carrera o refresh inválido? ──
         if (res.status === 401) {
-            
+
             const body: { code?: string } | null = await res.json().catch(() => null)
 
             // Nest marca con este código el caso "otra pestaña/request acaba de
@@ -289,9 +290,7 @@ export async function proxy(req: NextRequest) {
     const hasSession =
         !!accessToken && !isAccessTokenExpired(accessToken)
 
-    // isLoggedIn: confirmada O probable. Se usa para PROTEGER rutas, donde es
-    // preferible no sacar a nadie por un fallo pasajero. (Para redirigir fuera
-    // del login usamos hasSession, más abajo, para evitar bucles.)
+    // isLoggedIn se usa para PROTEGER rutas.
     // const isLoggedIn = hasSession || sessionPending
     const isLoggedIn = hasSession
 
@@ -347,12 +346,9 @@ export async function proxy(req: NextRequest) {
         }
     }
 
-    // Login/registro con sesión: al dashboard. Usamos hasSession (confirmada) y
-    // no isLoggedIn: si Nest está caído y la sesión solo es "probable", mandar
-    // al dashboard provocaría un bucle (dashboard -> login -> dashboard...).
-    if (matches(pathname, AUTH_ROUTES) && hasSession) {
-        return redirectTo('/dashboard')
-    }
+    // CAMBIO: acá estaba "login/registro con sesión: al dashboard".
+    // Se quitó: hasSession solo dice que el JWT no venció, no que el usuario
+    // exista. Esa decisión la toma cada página consultando al backend.
 
     // Ruta privada sin sesión (ni confirmada ni pendiente): al login.
     if (

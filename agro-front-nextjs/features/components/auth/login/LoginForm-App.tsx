@@ -73,7 +73,7 @@ export const LoginFormApp = ({ next }: Props) => {
                     {/* Encabezado, mismo lenguaje que el hero */}
                     <div className="flex flex-col gap-4">
                         <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-                            MarketRural · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Ingresar</span>
+                            Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Ingresar</span>
                         </span>
 
                         <h1 className="text-balance text-3xl font-bold leading-[1.1] tracking-tight">

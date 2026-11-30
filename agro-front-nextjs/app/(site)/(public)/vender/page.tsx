@@ -10,7 +10,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { SellCta } from "@/features/components/seller/landing/SellCta"
 
 export const metadata: Metadata = {
-  title: "Vendé o alquilá tu maquinaria rural | MarketRural",
+  title: "Vendé o alquilá tu maquinaria rural | Corbench",
   description:
     "Publicá tractores, cosechadoras y equipos agrícolas y llegá a compradores de Uruguay, Argentina y Perú.",
 }
@@ -76,7 +76,7 @@ export default function VenderPage() {
 
         <div className="relative z-10 mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center gap-6 px-6 py-16 text-white md:px-16">
           <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-            MarketRural · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Para vendedores</span>
+            Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Para vendedores</span>
           </span>
 
           <h1 className="max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
@@ -119,7 +119,7 @@ export default function VenderPage() {
       <section className="bg-muted/40">
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:px-16">
           <span className="border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-            Por qué MarketRural
+            Por qué Corbench
           </span>
           <h2 className="mt-4 max-w-xl text-balance text-3xl font-bold tracking-tight md:text-4xl">
             Pensado para quien trabaja con maquinaria

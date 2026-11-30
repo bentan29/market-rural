@@ -14,7 +14,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
   const country = CATALOG_COUNTRIES.find((c) => c.code === seller.country)
 
   const wa = seller.whatsapp
-    ? whatsappUrl(seller.whatsapp, seller.country, `Hola ${seller.displayName}, vi tus publicaciones en MarketRural.`)
+    ? whatsappUrl(seller.whatsapp, seller.country, `Hola ${seller.displayName}, vi tus publicaciones en Corbench.`)
     : null
   const tel = telUrl(seller.phone, seller.country)
 
@@ -56,7 +56,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
               <dd className="font-mono tabular-nums">{seller.listingsCount}</dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-white/50">En MarketRural desde</dt>
+              <dt className="text-[10px] uppercase tracking-wider text-white/50">En Corbench desde</dt>
               <dd className="capitalize">{since}</dd>
             </div>
           </dl>

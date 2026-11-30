@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (!listing) return { title: "Publicación no encontrada", robots: { index: false } }
 
-    const title = `${listing.title} | MarketRural`
+    const title = `${listing.title} | Corbench`
     const description = listing.description.replace(/\s+/g, " ").slice(0, 155)
 
     return {
@@ -67,7 +67,7 @@ async function ListingDetail({ params }: Props) {
         maximumFractionDigits: 0,
     }).format(listing.price)
 
-    const waText = `Hola ${seller.displayName}, vi "${listing.title}" en MarketRural y me interesa.`
+    const waText = `Hola ${seller.displayName}, vi "${listing.title}" en Corbench y me interesa.`
     const wa = seller.whatsapp ? whatsappUrl(seller.whatsapp, seller.country, waText) : null
     const tel = telUrl(seller.phone, seller.country)
 

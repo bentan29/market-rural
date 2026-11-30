@@ -78,7 +78,7 @@ export const BannerHomeApp = () => {
                 <div className="flex flex-col gap-6">
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.3em] text-white/65">
                         <span aria-hidden className="h-px w-10 bg-lime-400" />
-                        MarketRural
+                        Corbench
                         <span aria-hidden className="text-white/30">/</span>
                         Marketplace de maquinarias
                     </p>
