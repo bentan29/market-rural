@@ -1,5 +1,4 @@
 import { BannerHomeApp } from "@/features/components/home";
-import { MachineryStrip } from "@/features/components/home/machinery-strip/MachineryStrip";
 import { FeaturedSection } from "@/features/components/home/publicaciones-destacadas/FeaturedSection";
 
 export default function Home() {
@@ -8,7 +7,6 @@ export default function Home() {
 
       <BannerHomeApp/>
 
-      {/* <MachineryStrip /> */}
 
       <FeaturedSection />
       
