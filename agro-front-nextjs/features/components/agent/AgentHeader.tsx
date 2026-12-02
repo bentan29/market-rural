@@ -16,7 +16,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
   const wa = seller.whatsapp
     ? whatsappUrl(seller.whatsapp, seller.country, `Hola ${seller.displayName}, vi tus publicaciones en Corbench.`)
     : null
-  const tel = telUrl(seller.phone, seller.country)
+  const tel = telUrl(seller.whatsapp, seller.country)
 
   const since = new Intl.DateTimeFormat("es-UY", { month: "long", year: "numeric" }).format(
     new Date(seller.createdAt),

@@ -22,11 +22,6 @@ export const sellerSchema = z.object({
     displayName: z.string().trim().min(3, "Mínimo 3 caracteres").max(80, "Máximo 80 caracteres"),
     about: z.string().trim().max(2000, "Máximo 2000 caracteres"),
     
-    phone: z.string().trim().refine(
-            (v) => v === "" || PHONE_REGEX.test(v),
-            "Teléfono inválido",
-        ),
-
     whatsapp: z
         .string()
         .trim()

@@ -1,7 +1,6 @@
 export type PreviousSeller = {
     displayName: string
     about: string | null
-    phone: string | null
     whatsapp: string | null
     website: string | null
     country: string
@@ -16,8 +15,7 @@ export type PublicSeller = {
     slug: string
     avatarUrl: string | null
     about: string | null
-    phone: string
-    whatsapp: string | null
+    whatsapp: string 
     website: string | null
     country: string
     location: string

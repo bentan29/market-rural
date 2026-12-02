@@ -57,7 +57,7 @@ export class InquiryService {
                 //- Nombre y email de la cuenta (no del formulario): el vendedor responde a ese email
                 name: user.fullName?.trim() || user.email.split('@')[0],
                 email: user.email,
-                phone: dto.phone,
+                whatsapp: dto.whatsapp,
                 message: dto.message,
             },
             select: { id: true },
@@ -134,7 +134,7 @@ export class InquiryService {
                     id: true,
                     name: true,
                     email: true,
-                    phone: true,
+                    whatsapp: true,
                     message: true,
                     createdAt: true,
                     readAt: true,

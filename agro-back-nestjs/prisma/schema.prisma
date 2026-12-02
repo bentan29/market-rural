@@ -199,7 +199,7 @@ model Inquiry {
 
   name    String
   email   String
-  phone   String?
+  whatsapp   String?
   message String  @db.Text
 
   readAt DateTime? // para la bandeja del vendedor
@@ -277,7 +277,6 @@ model Seller {
   avatarUrl   String?
   about       String? @db.Text
 
-  phone    String
   whatsapp String?
 
   website String?

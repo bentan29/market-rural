@@ -8,6 +8,8 @@ import { AuthGuard } from '@nestjs/passport';
 import { GetUser } from 'src/core/decorators';
 import * as client from '@prisma/client';
 import { VerifyEmailDto } from './email-verification/dto/verify-email.dto';
+import { ResetPasswordDto } from './password-reset/dto/reset-password.dto';
+import { ForgotPasswordDto } from './password-reset/dto/forgot-password.dto';
 
 const baseCookie = {
   httpOnly: true,
@@ -154,6 +156,21 @@ export class AuthController {
       email: user.email,
       role: user.role
     }
+  }
+
+
+  //? --- Olvidé mi contraseña (público; la respuesta es siempre la misma)
+  @Post('forgot-password')
+  @HttpCode(200)
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto.email)
+  }
+
+  //? --- Cambiar la contraseña con el token del correo (público)
+  @Post('reset-password')
+  @HttpCode(200)
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto.token, dto.password)
   }
 
 

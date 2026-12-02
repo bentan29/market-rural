@@ -13,6 +13,9 @@ import { MAIL_QUEUE } from '../mail/constants/mail.constants';
 import { EmailVerificationService } from './email-verification/email-verification.service';
 import { EmailVerificationProcessor } from './email-verification/email-verification.processor';
 import { VerificationCleanupService } from './email-verification/verification-cleanup.service';
+import { PASSWORD_RESET_QUEUE } from './password-reset/password-reset.constants';
+import { PasswordResetService } from './password-reset/password-reset.service';
+import { PasswordResetProcessor } from './password-reset/password-reset.processor';
 
 @Module({
   imports: [
@@ -21,7 +24,9 @@ import { VerificationCleanupService } from './email-verification/verification-cl
     TokensModule,
     SessionModule,
     MailModule,
+
     BullModule.registerQueue({ name: MAIL_QUEUE }),
+    BullModule.registerQueue({ name: PASSWORD_RESET_QUEUE }),
 
     //* Passport - Esto dice a NestJS que cuando usemos los guards @UseGuards(AuthGuard()) sin especificar estrategia, 
     //*  use jwt por defecto. Sin esto, AuthGuard() no sabría qué estrategia usar.
@@ -36,9 +41,13 @@ import { VerificationCleanupService } from './email-verification/verification-cl
   providers: [
     AuthService,
     JwtStrategy,
+
     EmailVerificationService,
     EmailVerificationProcessor,
     VerificationCleanupService,
+
+    PasswordResetService,
+    PasswordResetProcessor,
   ],
   exports: [PassportModule, JwtStrategy]
 })

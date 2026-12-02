@@ -14,7 +14,6 @@ type RegisterSellerResult =
 function toPayload(values: SellerValues) {
   return {
     displayName: values.displayName,
-    phone: values.phone,
     country: values.country,
     location: values.location,
     ...(values.about && { about: values.about }),

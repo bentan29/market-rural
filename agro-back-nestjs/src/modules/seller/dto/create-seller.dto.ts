@@ -29,14 +29,8 @@ export class CreateSellerDto {
     @MaxLength(2000, { message: 'Máximo 2000 caracteres' })
     about?: string
 
-    @trim()
-    @IsString()
-    @Matches(PHONE_REGEX, { message: 'Teléfono inválido' })
-    phone: string
-
     @emptyToUndefined()
     @trim()
-    @IsOptional()
     @Matches(PHONE_REGEX, { message: 'WhatsApp inválido' })
     whatsapp?: string
 

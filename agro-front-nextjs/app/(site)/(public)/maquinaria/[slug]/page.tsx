@@ -69,7 +69,7 @@ async function ListingDetail({ params }: Props) {
 
     const waText = `Hola ${seller.displayName}, vi "${listing.title}" en Corbench y me interesa.`
     const wa = seller.whatsapp ? whatsappUrl(seller.whatsapp, seller.country, waText) : null
-    const tel = telUrl(seller.phone, seller.country)
+    const tel = telUrl(seller.whatsapp, seller.country)
 
     const specs = [
         { icon: Calendar03Icon, label: "Año", value: String(listing.year) },

@@ -182,7 +182,6 @@ export class SeedService {
                     displayName: sellerData.name,
                     country: sellerData.country,
                     location: sellerData.location,
-                    phone: sellerData.phone,
                     whatsapp: sellerData.phone,
                 },
                 create: {
@@ -191,7 +190,6 @@ export class SeedService {
                     slug: sellerData.slug,
                     country: sellerData.country,
                     location: sellerData.location,
-                    phone: sellerData.phone,
                     whatsapp: sellerData.phone,
                     about: `Vendedor de maquinaria rural en ${sellerData.location}.`,
                 },

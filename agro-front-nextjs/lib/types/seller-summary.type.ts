@@ -16,7 +16,7 @@ export type SellerSummary = {
             id: string
             name: string
             email: string
-            phone: string | null
+            whatsapp: string | null
             message: string
             createdAt: string
             readAt: string | null

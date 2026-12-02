@@ -3,6 +3,7 @@ import Link from "next/link"
 import { NavLinks } from "./NavLinks"
 import { Accountsmenu } from "./Accounts-menu"
 import { Suspense } from "react"
+import Image from "next/image"
 
 export const GlobalNavBar = () => {
     return (
@@ -19,19 +20,24 @@ export const GlobalNavBar = () => {
             {/* Logo */}
             <Link
                 href="/"
-                className="flex h-14 items-center px-4 text-lg font-bold md:order-1 md:h-auto md:px-0"
+                aria-label="Corbench, marketplace de maquinarias - Inicio"
+                className="flex h-14 items-center gap-2.5 px-4 md:order-1 md:h-auto md:px-0"
             >
-                <span className="
-                    flex size-9 items-center justify-center
-                    rounded-sm bg-lime-400
-                    text-sm font-black text-[#081D18]
-                    transition-transform group-hover:scale-105 mr-2
-                ">
-                    CB
-                </span>
-                <div>
-                    <span className="text-white">COR</span>
-                    <span className="text-lime-300">BENCH</span>
+                <Image
+                    src="/images/logos/simbolo-claro.png"
+                    alt=""
+                    width={36}
+                    height={36}
+                    priority
+                    className="size-9 shrink-0"
+                />
+                <div className="flex flex-col leading-tight">
+                    <span className="text-lg font-bold tracking-wide text-white">
+                        COR<span className="text-lime-300">BENCH</span>
+                    </span>
+                    <span className="text-[11px] font-extralight text-white/80">
+                        Marketplace de Maquinarias
+                    </span>
                 </div>
             </Link>
 

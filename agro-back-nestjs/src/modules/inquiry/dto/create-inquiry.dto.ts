@@ -9,9 +9,9 @@ const PHONE_REGEX = /^(?=(?:\D*\d){7,15}\D*$)\+?[0-9\s-]{7,20}$/
 export class CreateInquiryDto {
 
     @trim()
-    @IsString({ message: 'Ingresá tu teléfono' })
-    @Matches(PHONE_REGEX, { message: 'Teléfono inválido' })
-    phone: string
+    @IsString({ message: 'Ingresá tu whatsapp' })
+    @Matches(PHONE_REGEX, { message: 'Whatsapp inválido' })
+    whatsapp: string
 
     @trim()
     @IsString()

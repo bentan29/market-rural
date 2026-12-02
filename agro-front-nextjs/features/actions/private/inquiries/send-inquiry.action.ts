@@ -19,12 +19,12 @@ export async function sendInquiryAction(slug: string, values: InquiryValues): Pr
     //- Campo trampa completo: se responde "bien" sin hacer nada, para que el bot no sepa que lo detectamos
     if (parsed.data.company) return { ok: true }
 
-    const { phone, message } = parsed.data
+    const { whatsapp, message } = parsed.data
 
     try {
         const res = await authFetch(`/inquiry/${encodeURIComponent(slug)}/listing`, {
             method: "POST",
-            body: JSON.stringify({ phone, message }),
+            body: JSON.stringify({ whatsapp, message }),
         })
         const body = await readJson<{ message?: string | string[] }>(res)
 

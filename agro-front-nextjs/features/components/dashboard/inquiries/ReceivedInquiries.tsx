@@ -77,12 +77,12 @@ export async function ReceivedInquiries({ page }: { page: number }) {
                                 Responder por email
                             </a>
 
-                            {inquiry.phone && (
+                            {inquiry.whatsapp && (
                                 <a
-                                    href={`tel:${inquiry.phone.replace(/[^\d+]/g, "")}`}
+                                    href={`tel:${inquiry.whatsapp.replace(/[^\d+]/g, "")}`}
                                     className="font-semibold text-teal-900 underline-offset-4 hover:underline"
                                 >
-                                    Llamar ({inquiry.phone})
+                                    Llamar ({inquiry.whatsapp})
                                 </a>
                             )}
 

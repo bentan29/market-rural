@@ -48,7 +48,7 @@ export function ContactForm({ slug, listingTitle, sellerName }: Props) {
         resolver: zodResolver(inquirySchema),
         mode: "onTouched",
         defaultValues: {
-            phone: "",
+            whatsapp: "",
             message: `Hola, me interesa "${listingTitle}". ¿Sigue disponible?`,
             company: "",
         },
@@ -62,8 +62,8 @@ export function ContactForm({ slug, listingTitle, sellerName }: Props) {
             const raw = sessionStorage.getItem(draftKey(slug))
             if (!raw) return
 
-            const draft = JSON.parse(raw) as { message?: string; phone?: string }
-            form.reset({ phone: draft.phone ?? "", message: draft.message ?? "", company: "" })
+            const draft = JSON.parse(raw) as { message?: string; whatsapp?: string }
+            form.reset({ whatsapp: draft.whatsapp ?? "", message: draft.message ?? "", company: "" })
             sessionStorage.removeItem(draftKey(slug))
         } catch {
             //- Sin sessionStorage (modo privado, por ejemplo): se sigue sin borrador
@@ -73,8 +73,8 @@ export function ContactForm({ slug, listingTitle, sellerName }: Props) {
     //- Guarda lo escrito y pide iniciar sesión; después del login vuelve a esta misma página
     function askForLogin() {
         try {
-            const { message, phone } = form.getValues()
-            sessionStorage.setItem(draftKey(slug), JSON.stringify({ message, phone }))
+            const { message, whatsapp } = form.getValues()
+            sessionStorage.setItem(draftKey(slug), JSON.stringify({ message, whatsapp }))
         } catch {
             //- Sin sessionStorage: el borrador no se conserva
         }
@@ -207,14 +207,14 @@ export function ContactForm({ slug, listingTitle, sellerName }: Props) {
                     )}
 
                     <Controller
-                        name="phone"
+                        name="whatsapp"
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="inquiry-phone" className={authLabelClass}>Teléfono</FieldLabel>
+                                <FieldLabel htmlFor="inquiry-whatsapp" className={authLabelClass}>Teléfono</FieldLabel>
                                 <Input
                                     {...field}
-                                    id="inquiry-phone"
+                                    id="inquiry-whatsapp"
                                     type="tel"
                                     inputMode="tel"
                                     autoComplete="tel"

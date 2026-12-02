@@ -5,7 +5,7 @@ type InquiryEmailData = {
     sellerName: string
     visitorName: string
     visitorEmail: string
-    visitorPhone: string | null
+    visitorWhatsapp: string | null
     listingTitle: string
     listingUrl: string
     message: string
@@ -23,7 +23,7 @@ export function buildInquiryEmail(d: InquiryEmailData) {
         d.message,
         '',
         `Email: ${d.visitorEmail}`,
-        ...(d.visitorPhone ? [`Teléfono: ${d.visitorPhone}`] : []),
+        ...(d.visitorWhatsapp ? [`Teléfono: ${d.visitorWhatsapp}`] : []),
         '',
         `Publicación: ${d.listingUrl}`,
         'Podés responder directamente a este correo.',
@@ -34,7 +34,7 @@ export function buildInquiryEmail(d: InquiryEmailData) {
         <p><strong>${escapeHtml(d.visitorName)}</strong> te escribió por
            <a href="${escapeHtml(d.listingUrl)}">${escapeHtml(d.listingTitle)}</a>:</p>
         <blockquote style="border-left:3px solid #84cc16;margin:0;padding:4px 12px;color:#333;white-space:pre-wrap">${escapeHtml(d.message)}</blockquote>
-        <p>Email: ${escapeHtml(d.visitorEmail)}${d.visitorPhone ? `<br>Teléfono: ${escapeHtml(d.visitorPhone)}` : ''}</p>
+        <p>Email: ${escapeHtml(d.visitorEmail)}${d.visitorWhatsapp ? `<br>Teléfono: ${escapeHtml(d.visitorWhatsapp)}` : ''}</p>
         <p style="color:#666;font-size:13px">Podés responder directamente a este correo.</p>`
 
     return { subject, text, html }

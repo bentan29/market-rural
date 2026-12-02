@@ -7,6 +7,7 @@ import { TokensService } from '../tokens/tokens.service';
 import { SessionService } from '../session/session.service';
 import { LoginUserDto } from './dto/login-user.dto';
 import { EmailVerificationService } from './email-verification/email-verification.service';
+import { PasswordResetService } from './password-reset/password-reset.service';
 import { User } from '@prisma/client';
 
 
@@ -21,6 +22,7 @@ export class AuthService {
         private readonly sessionsService: SessionService,
         private readonly tokensService: TokensService,
         private readonly emailVerification: EmailVerificationService,
+        private readonly passwordReset: PasswordResetService,
     ) {}
 
 
@@ -118,7 +120,7 @@ export class AuthService {
         await this.sessionsService.revokeByTokenHash(this.tokensService.hashToken(refreshToken));
     }
 
-    //? --- Logout de todos los dispositivos (usalo también en changePassword/resetPassword)
+    //? --- Logout de todos los dispositivos
     logoutAll(userId: string) {
         return this.sessionsService.revokeAll(userId);
     }
@@ -145,6 +147,16 @@ export class AuthService {
         return this.emailVerification.requestResend(user, next)
     }
 
- 
+
+    //* --- Olvidé mi contraseña (siempre responde igual, exista o no el email)
+    forgotPassword(email: string) {
+        return this.passwordReset.request(email)
+    }
+
+
+    //* --- Cambiar la contraseña con el token del correo (cierra todas las sesiones)
+    resetPassword(token: string, password: string) {
+        return this.passwordReset.reset(token, password)
+    }
 
 }

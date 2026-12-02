@@ -16,6 +16,7 @@ import { authErrorClass, authInputClass, authInputGroupClass, authLabelClass } f
 import { loginUserAction } from "@/features/actions/auth/login.action"
 import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/features/providers/AuthProvider"
+import Image from "next/image"
 
 type Props = {
     /** Ruta a la que volver después de ingresar (la agrega proxy.ts como ?next=) */
@@ -29,7 +30,7 @@ const safeNext = (next?: string) =>
 export const LoginFormApp = ({ next }: Props) => {
 
     const { setUser } = useAuth()
-    
+
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
     const [showPassword, setShowPassword] = useState(false)
@@ -65,25 +66,35 @@ export const LoginFormApp = ({ next }: Props) => {
     }
 
     return (
-        <div className="rounded-xl border border-white/15 bg-lime-950/30 p-6 text-white shadow-2xl backdrop-blur-md md:p-8">
+        <div className="rounded-sm border border-white/15 bg-lime-950/30 p-6 text-white shadow-2xl backdrop-blur-md md:p-8">
 
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
                 <FieldGroup>
 
                     {/* Encabezado, mismo lenguaje que el hero */}
                     <div className="flex flex-col gap-4">
-                        <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-                            Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Ingresar</span>
-                        </span>
+                        <div className="flex gap-2 items-center">
+                            <Image
+                                src="/images/logos/simbolo-oscuro.png"
+                                alt=""
+                                width={36}
+                                height={36}
+                                priority
+                                className="size-6 shrink-0"
+                            />
+                            <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
+                                Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Ingresar</span>
+                            </span>
+                        </div>
 
                         <h1 className="text-balance text-3xl font-bold leading-[1.1] tracking-tight">
                             Bienvenido de nuevo a{" "}
                             <span className="text-lime-400">tu marketplace.</span>
                         </h1>
 
-                        <FieldDescription className="text-white/70">
+                        <FieldDescription className="text-white/70 flex gap-3">
                             ¿Todavía no tenés cuenta?{" "}
-                            <Link href="/registrarme" className="font-medium text-lime-400 underline underline-offset-4 hover:text-lime-300">
+                            <Link href="/registrarme" className="font-medium text-white underline underline-offset-4 hover:text-lime-300">
                                 Registrate
                             </Link>
                         </FieldDescription>
@@ -118,7 +129,7 @@ export const LoginFormApp = ({ next }: Props) => {
                                 <div className="flex items-center justify-between">
                                     <FieldLabel htmlFor={field.name} className={authLabelClass}>Contraseña</FieldLabel>
                                     <Link
-                                        href="/recuperar-password"
+                                        href="/olvide-contrasena"
                                         className="text-xs text-lime-400 underline-offset-4 hover:text-lime-300 hover:underline"
                                     >
                                         ¿Olvidaste tu contraseña?

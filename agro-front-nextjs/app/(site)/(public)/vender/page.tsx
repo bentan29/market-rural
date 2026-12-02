@@ -8,13 +8,12 @@ import {
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { SellCta } from "@/features/components/seller/landing/SellCta"
+import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
 
 export const metadata: Metadata = {
-  title: "Vendé o alquilá tu maquinaria rural | Corbench",
-  description:
-    "Publicá tractores, cosechadoras y equipos agrícolas y llegá a compradores de Uruguay, Argentina y Perú.",
+  title: "Vendé o alquilá tu maquinaria",
+  description: `Publicá tu maquinaria y llegá a compradores de ${COUNTRIES_SENTENCE}.`,
 }
-
 const STEPS = [
   {
     title: "Creá tu cuenta",

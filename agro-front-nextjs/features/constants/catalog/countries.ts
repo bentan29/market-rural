@@ -24,3 +24,10 @@ export const COUNTRY_BY_SLUG: Record<string, CatalogCountry | undefined> = Objec
 export const COUNTRY_NAMES = new Map<string, string>(
     CATALOG_COUNTRIES.map((country) => [country.code, country.name])
 )
+
+
+
+//- "Uruguay, Argentina, Brasil y Paraguay": sale de CATALOG_COUNTRIES, así que al sumar un país aparece solo en todos los textos
+export const COUNTRIES_SENTENCE = new Intl.ListFormat("es", { style: "long", type: "conjunction" }).format(
+    CATALOG_COUNTRIES.map((country) => country.name),
+)

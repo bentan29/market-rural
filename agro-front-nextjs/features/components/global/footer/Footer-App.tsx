@@ -72,8 +72,7 @@ export function FooterApp() {
                             Corbench
                         </span>
                         <p className="max-w-xl text-balance text-3xl font-bold leading-[1.1] tracking-tight md:text-4xl">
-                            Toda la maquinaria rural,{" "}
-                            <span className="text-lime-400">en un solo lugar.</span>
+                            Comprá, vendé y alquilá maquinaria, <span className="text-lime-400">en un solo lugar.</span>
                         </p>
                     </div>
 

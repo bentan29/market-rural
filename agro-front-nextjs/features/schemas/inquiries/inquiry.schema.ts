@@ -5,7 +5,7 @@ export const PHONE_REGEX = /^(?=(?:\D*\d){7,15}\D*$)\+?[0-9\s-]{7,20}$/
 
 //- Nombre y email ya no se piden: salen de la cuenta
 export const inquirySchema = z.object({
-  phone: z
+  whatsapp: z
     .string()
     .trim()
     .min(1, "Ingresá tu teléfono")

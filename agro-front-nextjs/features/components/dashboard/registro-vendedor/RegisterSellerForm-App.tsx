@@ -38,7 +38,6 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
         defaultValues: {
             displayName: "",
             about: "",
-            phone: "",
             whatsapp: "",
             website: "",
             country: "",
@@ -142,27 +141,6 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
                 />
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <Controller
-                        name="phone"
-                        control={form.control}
-                        render={({ field, fieldState }) => (
-                            <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={field.name} className={authLabelClass}>Teléfono</FieldLabel>
-                                <Input
-                                    {...field}
-                                    id={field.name}
-                                    type="tel"
-                                    inputMode="tel"
-                                    placeholder="+598 99 123 456"
-                                    autoComplete="tel"
-                                    disabled={isPending}
-                                    aria-invalid={fieldState.invalid}
-                                    className={authInputClass}
-                                />
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
-                            </Field>
-                        )}
-                    />
 
                     <Controller
                     name="whatsapp"

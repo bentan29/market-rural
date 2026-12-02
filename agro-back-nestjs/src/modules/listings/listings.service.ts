@@ -586,7 +586,6 @@ export class ListingsService {
                         displayName: true,
                         slug: true,
                         avatarUrl: true,
-                        phone: true,
                         whatsapp: true,
                         website: true,
                         country: true,

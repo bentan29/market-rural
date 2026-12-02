@@ -1,5 +1,195 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
+import { cn } from "@/lib/utils"
+import { LEGAL } from "@/features/constants/site/lega"
+
+export const metadata: Metadata = {
+    title: "Nosotros",
+    description: `Corbench es un marketplace de maquinaria para comprar, vender y alquilar en ${COUNTRIES_SENTENCE}.`,
+}
+
+//- Opcional: sumá a las personas del equipo. Mientras la lista esté vacía, la sección no se muestra
+const TEAM: readonly { name: string; role: string; bio: string }[] = []
+
+const AUDIENCES = [
+    {
+        title: "Para compradores",
+        items: [
+            "Buscá por tipo de máquina, país, año, precio, horas de uso y potencia.",
+            "Mirá las fotos y los datos de cada máquina, y quién la publica.",
+            "Consultale al vendedor desde la publicación (hace falta una cuenta con el email verificado).",
+        ],
+        cta: { href: "/maquinarias", label: "Ver el catálogo", primary: false },
+    },
+    {
+        title: "Para vendedores",
+        items: [
+            "Creá tu cuenta y tu perfil de vendedor.",
+            "Publicá en venta o alquiler, con fotos y todos los datos.",
+            "Recibí las consultas por email y, si cargás tu número, también por WhatsApp.",
+        ],
+        cta: { href: "/vender", label: "Empezar a vender", primary: true },
+    },
+] as const
+
+const PRINCIPLES = [
+    {
+        title: "Contacto directo",
+        text: "Comprador y vendedor hablan entre ellos y acuerdan las condiciones. No intervenimos en el pago ni en el traslado.",
+    },
+    {
+        title: "Información a la vista",
+        text: "Cada publicación muestra año, horas, potencia y ubicación, para que compares antes de escribir.",
+    },
+    {
+        title: "Cuentas con email verificado",
+        text: "Para enviar una consulta hay que confirmar el email: así reducimos el spam y los mensajes falsos.",
+    },
+] as const
+
+const TIPS = [
+    "Revisá la máquina en persona o con un técnico de confianza.",
+    "Pedí la documentación que acredite quién es el dueño.",
+    "Desconfiá de los precios muy por debajo del mercado y de quien pide pagar por adelantado sin que veas la máquina.",
+    "Acordá por escrito las condiciones: precio, entrega y garantías.",
+] as const
+
+const eyebrow = "flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em]"
+
 export default function NosotrosPage() {
     return (
-        <div></div>
-    );
+        <div className="bg-background">
+
+            <header className="bg-teal-950 text-white">
+                <div className="mx-auto max-w-4xl px-6 py-16 md:px-8 md:py-24">
+                    <p className={cn(eyebrow, "text-white/70")}>
+                        <span aria-hidden className="h-px w-10 bg-lime-400" />
+                        Nosotros
+                    </p>
+                    <h1 className="mt-5 max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
+                        Ponemos a la maquinaria en contacto con <span className="text-lime-400">quien la necesita.</span>
+                    </h1>
+                    <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">
+                        {LEGAL.brand} es un marketplace de maquinaria: quien tiene una máquina para vender o alquilar la
+                        publica, y quien la busca la encuentra y le escribe directo, en {COUNTRIES_SENTENCE}.
+                    </p>
+                </div>
+            </header>
+
+            <div className="mx-auto max-w-4xl space-y-16 px-6 py-14 md:px-8 md:py-20">
+
+                <section aria-labelledby="que-hacemos">
+                    <h2 id="que-hacemos" className={cn(eyebrow, "text-muted-foreground")}>
+                        <span aria-hidden className="h-px w-10 bg-lime-500" />
+                        Qué hacemos
+                    </h2>
+
+                    <div className="mt-6 grid gap-4 md:grid-cols-2">
+                        {AUDIENCES.map((audience) => (
+                            <div key={audience.title} className="flex flex-col rounded-sm border border-teal-900/15 bg-card p-6">
+                                <h3 className="text-xl font-semibold text-teal-950">{audience.title}</h3>
+
+                                <ul className="mt-4 flex-1 list-disc space-y-2 pl-5 text-foreground/85 marker:text-lime-600">
+                                    {audience.items.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+
+                                <Link
+                                    href={audience.cta.href}
+                                    className={cn(
+                                        "mt-6 inline-flex h-11 items-center justify-center rounded-sm px-5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                                        audience.cta.primary
+                                            ? "bg-brand text-brand-foreground hover:bg-brand-hover"
+                                            : "border border-teal-900/25 text-teal-950 hover:bg-teal-950/5",
+                                    )}
+                                >
+                                    {audience.cta.label}
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="como-trabajamos">
+                    <h2 id="como-trabajamos" className={cn(eyebrow, "text-muted-foreground")}>
+                        <span aria-hidden className="h-px w-10 bg-lime-500" />
+                        Cómo trabajamos
+                    </h2>
+
+                    <dl className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+                        {PRINCIPLES.map((principle, index) => (
+                            <div key={principle.title} className="border-t-2 border-teal-950 pt-4">
+                                <dt className="flex items-baseline gap-3 text-lg font-semibold text-teal-950">
+                                    <span aria-hidden className="font-mono text-xs text-lime-700">
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
+                                    {principle.title}
+                                </dt>
+                                <dd className="mt-2 leading-relaxed text-foreground/80">{principle.text}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+
+                <section aria-labelledby="antes-de-comprar" className="rounded-sm bg-teal-950 p-6 text-white md:p-8">
+                    <h2 id="antes-de-comprar" className={cn(eyebrow, "text-lime-400")}>
+                        <span aria-hidden className="h-px w-10 bg-lime-400" />
+                        Antes de comprar o alquilar
+                    </h2>
+
+                    <ul className="mt-5 list-disc space-y-2 pl-5 text-white/85 marker:text-lime-400">
+                        {TIPS.map((tip) => (
+                            <li key={tip}>{tip}</li>
+                        ))}
+                    </ul>
+
+                    <p className="mt-6 text-sm text-white/65">
+                        {LEGAL.brand} no verifica el estado ni la titularidad de las máquinas: la responsabilidad de cada
+                        operación es de las partes. Más detalles en los{" "}
+                        <Link href="/terminos" className="text-lime-400 underline underline-offset-4 hover:text-lime-300">
+                            términos y condiciones
+                        </Link>
+                        .
+                    </p>
+                </section>
+
+                {TEAM.length > 0 && (
+                    <section aria-labelledby="equipo">
+                        <h2 id="equipo" className={cn(eyebrow, "text-muted-foreground")}>
+                            <span aria-hidden className="h-px w-10 bg-lime-500" />
+                            El equipo
+                        </h2>
+
+                        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                            {TEAM.map((person) => (
+                                <li key={person.name} className="rounded-sm border border-teal-900/15 bg-card p-5">
+                                    <p className="font-semibold text-teal-950">{person.name}</p>
+                                    <p className="text-sm text-muted-foreground">{person.role}</p>
+                                    <p className="mt-3 text-sm text-foreground/80">{person.bio}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                <section aria-labelledby="contacto" className="border-t border-teal-900/10 pt-10">
+                    <h2 id="contacto" className="text-2xl font-semibold tracking-tight text-teal-950">
+                        ¿Dudas o sugerencias?
+                    </h2>
+                    <p className="mt-3 max-w-2xl text-foreground/80">
+                        Si tenés una consulta, una idea o querés reportar una publicación, escribinos a{" "}
+                        <a
+                            href={`mailto:${LEGAL.contactEmail}`}
+                            className="font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700"
+                        >
+                            {LEGAL.contactEmail}
+                        </a>
+                        .
+                    </p>
+                </section>
+            </div>
+        </div>
+    )
 }

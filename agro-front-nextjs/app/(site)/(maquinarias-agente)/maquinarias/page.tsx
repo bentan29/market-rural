@@ -4,7 +4,7 @@ import { CatalogShell } from "@/features/components/catalog/CatalogShell"
 export const metadata: Metadata = {
     title: "Maquinaria agrícola en venta y alquiler",
     description:
-        "Tractores, cosechadoras y equipos agrícolas publicados por productores y empresas de toda la región.",
+        "Tractores, cosechadoras y equipos publicados por productores y empresas de toda la región.",
     //- Todas las combinaciones de filtros apuntan a esta URL: no compiten entre sí en Google
     alternates: { canonical: "/maquinarias" },
 }

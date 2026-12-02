@@ -92,7 +92,6 @@ export class SellerService {
                 where: { id: sellerId },
                 data: {
                     displayName: dto.displayName,
-                    phone: dto.phone,
                     country: dto.country,
                     location: dto.location,
                     //- El formulario manda el estado completo: un opcional ausente significa "quitarlo"
@@ -143,7 +142,6 @@ export class SellerService {
                 slug: true,
                 avatarUrl: true,
                 about: true,
-                phone: true,
                 whatsapp: true,
                 website: true,
                 country: true,
@@ -163,7 +161,6 @@ export class SellerService {
             select: {
                 displayName: true,
                 about: true,
-                phone: true,
                 whatsapp: true,
                 website: true,
                 country: true,
@@ -223,7 +220,6 @@ export class SellerService {
                     id: true,
                     name: true,
                     email: true,
-                    phone: true,
                     message: true,
                     createdAt: true,
                     readAt: true,
@@ -283,7 +279,6 @@ export class SellerService {
                 slug: true,
                 avatarUrl: true,
                 about: true,
-                phone: true,
                 whatsapp: true,
                 website: true,
                 country: true,

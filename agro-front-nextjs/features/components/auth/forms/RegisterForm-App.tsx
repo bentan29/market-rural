@@ -16,6 +16,7 @@ import { authErrorClass, authInputClass, authLabelClass } from "../styles/auth-s
 import { registerUserAction } from "@/features/actions/auth/register.action"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 
 
 
@@ -43,7 +44,7 @@ export const RegisterFormApp = () => {
             try {
                 const res = await registerUserAction(data)
 
-                if(!res?.ok) {
+                if (!res?.ok) {
                     console.log(`error ${res?.message}`)
                     toast.add({
                         type: "error",
@@ -65,22 +66,33 @@ export const RegisterFormApp = () => {
                     type: "error",
                     description: "'Ocurrió un error inesperado'.",
                 })
-            } 
+            }
         })
-       
+
     }
 
     return (
-        <div className="rounded-xl border border-white/15 bg-teal-950/60 p-6 text-white shadow-2xl backdrop-blur-md md:p-8">
+        <div className="rounded-sm border border-white/15 bg-teal-950/60 p-6 text-white shadow-2xl backdrop-blur-md md:p-8">
 
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
                 <FieldGroup>
 
                     {/* Encabezado, mismo lenguaje que el hero */}
                     <div className="flex flex-col gap-4">
-                        <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-                            Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Crear cuenta</span>
-                        </span>
+                        <div className="flex gap-2 items-center">
+                            <Image
+                                src="/images/logos/simbolo-oscuro.png"
+                                alt=""
+                                width={36}
+                                height={36}
+                                priority
+                                className="size-6 shrink-0"
+                            />
+
+                            <span className="w-fit border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
+                                Corbench · <span className="rounded-xs bg-brand px-2 py-0.5 text-white">Crear cuenta</span>
+                            </span>
+                        </div>
 
                         <h1 className="text-balance text-3xl font-bold leading-[1.1] tracking-tight">
                             Sumate al marketplace{" "}
@@ -100,7 +112,7 @@ export const RegisterFormApp = () => {
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={field.name} className={authLabelClass }>Nombre</FieldLabel>
+                                <FieldLabel htmlFor={field.name} className={authLabelClass}>Nombre</FieldLabel>
                                 <Input
                                     {...field}
                                     id={field.name}
@@ -108,9 +120,9 @@ export const RegisterFormApp = () => {
                                     autoComplete="name"
                                     disabled={isPending}
                                     aria-invalid={fieldState.invalid}
-                                    className={authInputClass }
+                                    className={authInputClass}
                                 />
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass } />}
+                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                             </Field>
                         )}
                     />
@@ -120,7 +132,7 @@ export const RegisterFormApp = () => {
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={field.name} className={authLabelClass }>Email</FieldLabel>
+                                <FieldLabel htmlFor={field.name} className={authLabelClass}>Email</FieldLabel>
                                 <Input
                                     {...field}
                                     id={field.name}
@@ -129,9 +141,9 @@ export const RegisterFormApp = () => {
                                     autoComplete="email"
                                     disabled={isPending}
                                     aria-invalid={fieldState.invalid}
-                                    className={authInputClass }
+                                    className={authInputClass}
                                 />
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass } />}
+                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                             </Field>
                         )}
                     />
@@ -141,7 +153,7 @@ export const RegisterFormApp = () => {
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={field.name} className={authLabelClass }>Contraseña</FieldLabel>
+                                <FieldLabel htmlFor={field.name} className={authLabelClass}>Contraseña</FieldLabel>
                                 <InputGroup className="border-white/20 bg-white/10 has-[[data-slot=input-group-control]:focus-visible]:border-brand has-[[data-slot=input-group-control]:focus-visible]:ring-brand/40">
                                     <InputGroupInput
                                         {...field}
@@ -167,7 +179,7 @@ export const RegisterFormApp = () => {
                                 <FieldDescription className="text-white/60">
                                     Mínimo 8 caracteres, con mayúscula, minúscula y número.
                                 </FieldDescription>
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass } />}
+                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                             </Field>
                         )}
                     />
@@ -177,7 +189,7 @@ export const RegisterFormApp = () => {
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={field.name} className={authLabelClass }>Confirmar contraseña</FieldLabel>
+                                <FieldLabel htmlFor={field.name} className={authLabelClass}>Confirmar contraseña</FieldLabel>
                                 <Input
                                     {...field}
                                     id={field.name}
@@ -185,9 +197,9 @@ export const RegisterFormApp = () => {
                                     autoComplete="new-password"
                                     disabled={isPending}
                                     aria-invalid={fieldState.invalid}
-                                    className={authInputClass }
+                                    className={authInputClass}
                                 />
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass } />}
+                                {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                             </Field>
                         )}
                     />
@@ -213,7 +225,7 @@ export const RegisterFormApp = () => {
                                             términos y condiciones
                                         </Link>
                                     </FieldLabel>
-                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass } />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                                 </div>
                             </Field>
                         )}
