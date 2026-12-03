@@ -89,7 +89,7 @@ export class CreateListingDto {
 
     @trim()
     @IsString()
-    @MinLength(20, { message: 'Mínimo 20 caracteres' })
+    @MinLength(10, { message: 'Mínimo 20 caracteres' })
     @MaxLength(5000, { message: 'Máximo 5000 caracteres' })
     description: string
 

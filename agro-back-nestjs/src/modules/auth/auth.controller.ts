@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterUserDto } from '../user/dto';
 import { LoginUserDto } from './dto/login-user.dto';
@@ -10,6 +10,7 @@ import * as client from '@prisma/client';
 import { VerifyEmailDto } from './email-verification/dto/verify-email.dto';
 import { ResetPasswordDto } from './password-reset/dto/reset-password.dto';
 import { ForgotPasswordDto } from './password-reset/dto/forgot-password.dto';
+import { ChangePasswordDto } from '../user/dto/change-password.dto';
 
 const baseCookie = {
   httpOnly: true,
@@ -171,6 +172,20 @@ export class AuthController {
   @HttpCode(200)
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto.token, dto.password)
+  }
+
+  //? --- Cambiar contraseña (logueado). Cierra todas las sesiones y borra las cookies de este navegador
+  @Patch('change-password')
+  @HttpCode(200)
+  @UseGuards(AuthGuard())
+  async changePassword(
+    @GetUser() user: client.User,
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.authService.changePassword(user.id, dto);
+    this.clearAuthCookies(res);
+    return { ok: true };
   }
 
 

@@ -9,6 +9,7 @@ import { LoginUserDto } from './dto/login-user.dto';
 import { EmailVerificationService } from './email-verification/email-verification.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { User } from '@prisma/client';
+import { ChangePasswordDto } from '../user/dto/change-password.dto';
 
 
 @Injectable()
@@ -157,6 +158,13 @@ export class AuthService {
     //* --- Cambiar la contraseña con el token del correo (cierra todas las sesiones)
     resetPassword(token: string, password: string) {
         return this.passwordReset.reset(token, password)
+    }
+
+      //? --- Cambiar contraseña estando logueado: cierra TODAS las sesiones
+    async changePassword(userId: string, dto: ChangePasswordDto) {
+        await this.usersService.changePassword(userId, dto)
+        await this.sessionsService.revokeAll(userId)
+        return { ok: true }
     }
 
 }

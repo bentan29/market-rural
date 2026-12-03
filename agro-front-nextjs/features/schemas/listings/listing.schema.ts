@@ -101,7 +101,7 @@ export const listingFormSchema = z
     description: z
       .string()
       .trim()
-      .min(20, "Mínimo 20 caracteres")
+      .min(20, "Mínimo 10 caracteres")
       .max(5000, "Máximo 5000 caracteres"),
     country: z.string().refine((value) => COUNTRY_SET.has(value), { message: "Elegí el país" }),
     location: z.string().trim().min(2, "Ingresá la ubicación").max(120, "Máximo 120 caracteres"),

@@ -1,9 +1,10 @@
 import { RegisterUserDto } from './dto/register-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/prisma/prisma.module';
 import * as bcrypt from 'bcrypt'
 import { Prisma } from '@prisma/client';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 const SALT_ROUNDS = 10; //- rondas de bcrypt
 
@@ -12,7 +13,7 @@ export class UserService {
 
     constructor(
         private readonly prismaClient: PrismaService
-    ) {}
+    ) { }
 
 
     //? --- Registramos usuario
@@ -64,6 +65,31 @@ export class UserService {
             role: user.role,
             emailVerified: !!user.emailVerifiedAt,
         }
+    }
+
+
+    //? --- Cambiar contraseña estando logueado (las sesiones las cierra AuthService)
+    async changePassword(userId: string, dto: ChangePasswordDto) {
+        const user = await this.prismaClient.user.findUnique({
+            where: { id: userId },
+            select: { id: true, password: true },
+        })
+        if (!user) throw new NotFoundException('Usuario no encontrado')
+
+        //- Se exige la actual: un token robado no alcanza para cambiar la clave
+        const matches = await bcrypt.compare(dto.currentPassword, user.password!)
+        if (!matches) throw new BadRequestException('La contraseña actual es incorrecta')
+
+        if (dto.currentPassword === dto.newPassword) {
+            throw new BadRequestException('La nueva contraseña debe ser distinta a la actual')
+        }
+
+        const hashedPassword = await bcrypt.hash(dto.newPassword, SALT_ROUNDS)
+
+        await this.prismaClient.user.update({
+            where: { id: userId },
+            data: { password: hashedPassword },
+        })
     }
 
 }
