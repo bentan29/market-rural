@@ -6,6 +6,7 @@ import { AccountProfileForm } from "@/features/components/auth/forms/AccountProf
 export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false, follow: false } }
 
 async function Content() {
+    
     const user = await requireUser()
 
     return (

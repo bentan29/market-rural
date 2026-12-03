@@ -90,7 +90,7 @@ export const AccountProfileForm = ({ fullName, email, emailVerified }: Props) =>
                         )}
                     />
 
-                    <Field>
+                    {/* <Field>
                         <FieldLabel htmlFor="email" className={authLabelClass}>Email</FieldLabel>
                         <Input id="email" value={email} readOnly className={readOnlyClass} />
                         <FieldDescription className="text-white/60">
@@ -107,7 +107,7 @@ export const AccountProfileForm = ({ fullName, email, emailVerified }: Props) =>
                             )}{" "}
                             El email no se puede cambiar desde acá.
                         </FieldDescription>
-                    </Field>
+                    </Field> */}
 
                     <Button
                         type="submit"
