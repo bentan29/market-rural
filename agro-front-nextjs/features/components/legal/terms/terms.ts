@@ -1,4 +1,4 @@
-import { LEGAL } from "@/features/constants/site/lega"
+import { LEGAL } from "@/features/constants/site/legal"
 import { LegalSection } from "@/lib/types/legal"
 
 export const TERMS_INTRO = `Las reglas para usar ${LEGAL.brand}: qué hace la plataforma, qué responsabilidad tiene cada parte y qué no está permitido.`

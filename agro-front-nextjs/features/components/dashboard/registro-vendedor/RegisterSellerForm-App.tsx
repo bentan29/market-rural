@@ -16,6 +16,7 @@ import { Controller, useForm } from "react-hook-form"
 import { sellerSchema, SellerValues } from "@/features/schemas/seller/register-seller.schema"
 import { LIST_COUNTRIES } from "@/features/constants/countries/countries"
 import { registerSellerAction } from "@/features/actions/private/seller/create-seller.action"
+import { updateSellerAction } from "@/features/actions/private/seller/update-seller.action"
 
 //- Select y textarea nativos, con el mismo aspecto "vidrio" que los inputs
 const nativeFieldClass = `${authInputClass} w-full rounded-md border px-3 text-sm outline-none transition-colors focus-visible:ring-3`
@@ -24,9 +25,11 @@ type Props = {
     defaultValues?: Partial<SellerValues>
     /** Si viene, es una reactivación: cambian los textos y se avisa cuántas publicaciones vuelven */
     reactivation?: { listingsCount: number }
+    /** Editar el perfil de un vendedor activo: guarda con PATCH y se queda en la página */
+    edit?: boolean
 }
 
-export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
+export const SellerFormApp = ({ defaultValues, reactivation, edit = false }: Props) => {
 
     const { setUser } = useAuth()
     const router = useRouter()
@@ -49,6 +52,25 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
     function onSubmit(values: SellerValues) {
         startTransition(async () => {
             try {
+                //- Edición: guarda y se queda acá
+                if (edit) {
+                    const res = await updateSellerAction(values)
+
+                    if (!res.ok) {
+                        if (res.status === 401) {
+                            router.push("/login?next=/dashboard/perfil-vendedor")
+                            return
+                        }
+                        toast.add({ type: "error", description: res.message })
+                        return
+                    }
+
+                    form.reset(values)
+                    toast.add({ type: "success", description: "Perfil actualizado" })
+                    router.refresh()
+                    return
+                }
+
                 const res = await registerSellerAction(values)
 
                 if(!res.ok) {
@@ -74,7 +96,7 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
                 router.push("/dashboard")
                 router.refresh()
             } catch (error: unknown) {
-                console.error("Error al registrar vendedor:", error)
+                console.error("Error al guardar el perfil de vendedor:", error)
 
                 toast.add({
                     type: "error",
@@ -86,6 +108,12 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
             }
         })
     }
+
+    const submitLabel = edit
+        ? (isPending ? "Guardando..." : "Guardar cambios")
+        : isPending
+            ? (reactivation ? "Reactivando..." : "Creando perfil...")
+            : (reactivation ? "Reactivar mi perfil" : "Crear perfil de vendedor")
 
   return (
         <div className="rounded-sm border border-white/15 bg-teal-950 p-6 text-white shadow-2xl backdrop-blur-md md:p-8">
@@ -100,14 +128,16 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
                     </span>
 
                     <h1 className="text-balance text-3xl font-bold leading-[1.1] tracking-tight">
-                        {reactivation ? "Reactivá " : "Creá "}tu perfil{" "}
+                        {edit ? "Editá tu perfil " : reactivation ? "Reactivá tu perfil " : "Creá tu perfil "}
                         <span className="text-lime-400">de vendedor.</span>
                     </h1>
 
                     <FieldDescription className="text-white/70">
-                        {reactivation
-                            ? "Revisá tus datos y cambiá lo que quieras antes de reactivar."
-                            : "Estos datos se muestran en tus publicaciones para que los compradores puedan contactarte."}
+                        {edit
+                            ? "Estos datos se muestran en tus publicaciones y en tu página pública."
+                            : reactivation
+                                ? "Revisá tus datos y cambiá lo que quieras antes de reactivar."
+                                : "Estos datos se muestran en tus publicaciones para que los compradores puedan contactarte."}
                     </FieldDescription>
 
                     {reactivation && reactivation.listingsCount > 0 && (
@@ -133,7 +163,9 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
                                 className={authInputClass}
                             />
                             <FieldDescription className="text-white/60">
-                                Puede ser tu nombre o el de tu empresa.
+                                {edit
+                                    ? "Si lo cambiás, el enlace de tu página pública también cambia."
+                                    : "Puede ser tu nombre o el de tu empresa."}
                             </FieldDescription>
                             {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                         </Field>
@@ -263,12 +295,10 @@ export const SellerFormApp = ({ defaultValues, reactivation }: Props) => {
                     type="submit"
                     size="lg"
                     className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
-                    disabled={isPending}
+                    disabled={isPending || (edit && !form.formState.isDirty)}
                 >
                     {isPending && <HugeiconsIcon icon={LoaderIcon} className="mr-2 size-4 animate-spin" />}
-                    {isPending
-                        ? (reactivation ? "Reactivando..." : "Creando perfil...")
-                        : (reactivation ? "Reactivar mi perfil" : "Crear perfil de vendedor")}
+                    {submitLabel}
                 </Button>
 
             </FieldGroup>

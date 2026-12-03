@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { SellerFormApp } from "@/features/components/dashboard/registro-vendedor/RegisterSellerForm-App"
 import { requireUser } from "@/lib/auth/get-user"
-import { getPreviousSeller } from "@/features/actions/private/seller/get-my-seller-profile.action"
+import { getPreviousSeller } from "@/features/actions/private/seller/get-previous-seller.action"
 
 async function SellerGate() {
   

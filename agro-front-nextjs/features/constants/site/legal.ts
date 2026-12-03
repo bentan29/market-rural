@@ -1,9 +1,11 @@
+import { corbenchMail } from "../corbench/contacts"
+
 //- Datos del titular. Completá los que dicen [COMPLETAR] antes de publicar
 export const LEGAL = {
     brand: "Corbench",
     holder: "[COMPLETAR: nombre o razón social del titular]",
     address: "[COMPLETAR: domicilio]",
-    contactEmail: "[COMPLETAR: correo de contacto]",
+    contactEmail: corbenchMail,
     governingLaw: "las leyes de la República Oriental del Uruguay",
     jurisdiction: "los tribunales competentes de Uruguay", //- revisar con el abogado
     minAge: 18,

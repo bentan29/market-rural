@@ -1,9 +1,10 @@
 import Link from "next/link"
 import { cacheLife } from "next/cache"
 import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
+import { corbenchMail } from "@/features/constants/corbench/contacts"
 
 //- Completalo cuando tengas el correo del proyecto: mientras sea null, no se muestra
-const CONTACT_EMAIL: string | null = null
+const CONTACT_EMAIL: string = corbenchMail
 
 type FooterLink = { label: string; href: string }
 

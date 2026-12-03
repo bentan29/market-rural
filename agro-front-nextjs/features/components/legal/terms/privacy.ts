@@ -1,4 +1,4 @@
-import { LEGAL } from "@/features/constants/site/lega"
+import { LEGAL } from "@/features/constants/site/legal"
 import { LegalSection } from "@/lib/types/legal"
 
 

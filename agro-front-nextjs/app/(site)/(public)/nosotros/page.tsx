@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
 import { cn } from "@/lib/utils"
-import { LEGAL } from "@/features/constants/site/lega"
+import { LEGAL } from "@/features/constants/site/legal"
 
 export const metadata: Metadata = {
     title: "Nosotros",

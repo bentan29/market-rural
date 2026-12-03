@@ -1,4 +1,5 @@
 import { RegisterUserDto } from './dto/register-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/core/prisma/prisma.module';
 import * as bcrypt from 'bcrypt'
@@ -47,6 +48,22 @@ export class UserService {
     }
 
 
+    //? --- Editar mis datos (solo el nombre: el email no se cambia desde acá)
+    //- Devuelve la misma forma que SessionUser para que el front actualice el menú sin recargar
+    async updateProfile(userId: string, dto: UpdateProfileDto) {
+        const user = await this.prismaClient.user.update({
+            where: { id: userId },
+            data: { fullName: dto.fullName },
+            select: { id: true, fullName: true, email: true, role: true, emailVerifiedAt: true },
+        })
 
+        return {
+            id: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+            emailVerified: !!user.emailVerifiedAt,
+        }
+    }
 
 }

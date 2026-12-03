@@ -153,6 +153,62 @@ export class SellerService {
         return seller
     }
 
+
+    //? --- Editar el perfil. El formulario manda el estado completo: un opcional ausente significa "quitarlo"
+    //? --- Si cambia el nombre comercial, el slug (el enlace público) se regenera con él
+    async update(sellerId: string, dto: CreateSellerDto) {
+        const current = await this.prismaClient.seller.findUnique({
+            where: { id: sellerId },
+            select: { displayName: true },
+        })
+        if (!current) throw new NotFoundException('Todavía no tenés perfil de vendedor')
+
+        const nameChanged = current.displayName !== dto.displayName
+
+        try {
+            //- El slug propio no cuenta como ocupado: así un cambio de mayúsculas no le agrega "-2"
+            const slug = nameChanged
+                ? await uniqueSlug(dto.displayName, async (candidate) => {
+                    const found = await this.prismaClient.seller.findUnique({
+                        where: { slug: candidate },
+                        select: { id: true },
+                    })
+                    return !!found && found.id !== sellerId
+                })
+                : undefined
+
+            return await this.prismaClient.seller.update({
+                where: { id: sellerId },
+                data: {
+                    displayName: dto.displayName,
+                    country: dto.country,
+                    location: dto.location,
+                    about: dto.about ?? null,
+                    whatsapp: dto.whatsapp ?? null,
+                    website: dto.website ?? null,
+                    ...(slug && { slug }),
+                },
+                select: {
+                    displayName: true,
+                    slug: true,
+                    avatarUrl: true,
+                    about: true,
+                    whatsapp: true,
+                    website: true,
+                    country: true,
+                    location: true,
+                    createdAt: true,
+                },
+            })
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                throw new ConflictException('Ese nombre ya está en uso. Probá con otro.')
+            }
+            throw error
+        }
+    }
+
+    
     //? -- Datos del perfil dado de baja, para precargar el formulario de reactivación.
     //? -- Devuelve { previous: null } si nunca fue vendedor o si el perfil está activo.
     async findPreviousForReactivation(userId: string) {
@@ -264,8 +320,6 @@ export class SellerService {
             },
         }
     }
-
-
 
 
     //* ================ Rutas publicas ================

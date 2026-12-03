@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { SellerService } from './seller.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentSeller, GetUser } from 'src/core/decorators';
@@ -29,6 +29,14 @@ export class SellerController {
   @UseGuards(AuthGuard(), SellerGuard)
   getMyProfile(@CurrentSeller() sellerId: string) {
     return this.sellerService.findMine(sellerId)
+  }
+
+  //? --- Editar mis datos de vendedor (el formulario manda el estado completo)
+  @Patch('me')
+  @HttpCode(200)
+  @UseGuards(AuthGuard(), SellerGuard)
+  updateMyProfile(@CurrentSeller() sellerId: string, @Body() dto: CreateSellerDto) {
+    return this.sellerService.update(sellerId, dto)
   }
 
   //? --- Datos de mi perfil anterior, si soy ex vendedor

@@ -1,4 +1,4 @@
-import { LEGAL, LEGAL_PENDING } from "@/features/constants/site/lega"
+import { LEGAL, LEGAL_PENDING } from "@/features/constants/site/legal"
 import { LegalSection } from "@/lib/types/legal"
 import Link from "next/link"
 import { Fragment } from "react"
