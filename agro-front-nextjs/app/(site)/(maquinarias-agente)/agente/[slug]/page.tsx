@@ -3,7 +3,10 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { AgentHeader } from "@/features/components/agent/AgentHeader"
 import { CatalogResults } from "@/features/components/catalog/CatalogResults"
+import { JsonLd } from "@/features/components/seo/JsonLd"
 import { getPublicSeller } from "@/features/actions/public/seller/get-public-seller"
+import { createMetadata } from "@/features/constants/site/seo"
+import { SITE_URL } from "@/features/constants/site/url"
 
 
 //- Mismo formato que genera el backend: evita pedirle a Nest un slug imposible
@@ -20,26 +23,43 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
   if (!seller) return { title: "Agente no encontrado", robots: { index: false } }
 
-  return {
+  return createMetadata({
     title: `${seller.displayName} | Maquinaria en venta y alquiler`,
     description:
-      seller.about?.replace(/\s+/g, " ").slice(0, 155) ??
+      seller.about?.replace(/\s+/g, " ").slice(0, 155) ||
       `Mirá las máquinas publicadas por ${seller.displayName} en ${seller.location}.`,
     //- Una sola URL canónica por agente, aunque lleguen visitas con filtros o ?page=
-    alternates: { canonical: `/agente/${seller.slug}` },
-  }
+    path: `/agente/${seller.slug}`,
+  })
 }
 
 async function AgentContent({ params, searchParams }: Props) {
-  
+
   const { slug } = await params
   if (!SLUG_REGEX.test(slug)) notFound()
 
   const seller = await getPublicSeller(slug)
   if (!seller) notFound()
 
+  //- Datos estructurados del vendedor. No se incluye el teléfono: Google lo publicaría y lo vería cualquier bot
+  const sellerLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: seller.displayName,
+    url: `${SITE_URL}/agente/${seller.slug}`,
+    ...(seller.about && { description: seller.about.replace(/\s+/g, " ").slice(0, 300) }),
+    ...(seller.website && { sameAs: [seller.website] }),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: seller.location,
+      addressCountry: seller.country,
+    },
+  }
+
   return (
     <div className="space-y-8">
+      <JsonLd data={sellerLd} />
+
       <AgentHeader seller={seller} />
 
       <Suspense fallback={<div className="h-40 animate-pulse rounded-sm bg-muted" />}>

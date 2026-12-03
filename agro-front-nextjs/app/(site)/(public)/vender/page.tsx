@@ -9,11 +9,14 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react"
 import { SellCta } from "@/features/components/seller/landing/SellCta"
 import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
+import { createMetadata } from "@/features/constants/site/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createMetadata({
   title: "Vendé o alquilá tu maquinaria",
-  description: `Publicá tu maquinaria y llegá a compradores de ${COUNTRIES_SENTENCE}.`,
-}
+  description: `Publicá tu maquinaria, del tipo que sea, y llegá a compradores de ${COUNTRIES_SENTENCE}.`,
+  path: "/vender",
+})
+
 const STEPS = [
   {
     title: "Creá tu cuenta",
@@ -38,7 +41,7 @@ const BENEFITS = [
   {
     icon: Globe02Icon,
     title: "Alcance regional",
-    text: "Tus avisos llegan a compradores de Uruguay, Argentina y Perú.",
+    text: `Tus avisos llegan a compradores de ${COUNTRIES_SENTENCE}.`,
   },
   {
     icon: SendIcon,
@@ -84,7 +87,7 @@ export default function VenderPage() {
           </h1>
 
           <p className="max-w-xl text-lg text-white/75 md:text-xl">
-            Publicá tractores, cosechadoras y equipos agrícolas. Creá tu perfil una vez y
+            Publicá tractores, excavadoras, camiones y todo tipo de maquinaria. Creá tu perfil una vez y
             gestioná todas tus publicaciones desde tu panel.
           </p>
 

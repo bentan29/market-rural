@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Roboto } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -6,6 +6,8 @@ import { Toaster } from "@/components/ui/toast";
 import { AuthProvider } from "@/features/providers/AuthProvider";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { FavoriteProvider } from "@/features/providers/FavoritesProvider";
+import { SITE_URL } from "@/features/constants/site/url";
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/features/constants/site/seo";
 
 const roboto = Roboto({subsets:['latin'],variable:'--font-sans'});
 
@@ -19,22 +21,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const TITLE = "Corbench | Marketplace de maquinaria en venta y alquiler"
-const DESCRIPTION =
-    "Comprá, vendé y alquilá tractores, cosechadoras, excavadoras y más. Marketplace de maquinaria en Uruguay, Argentina, Brasil y Paraguay."
-
 export const metadata: Metadata = {
-    metadataBase: new URL("https://www.corbench.com"),
-    title: { default: TITLE, template: "%s | Corbench" },
-    description: DESCRIPTION,
-    applicationName: "Corbench",
-    openGraph: { type: "website", siteName: "Corbench", locale: "es_UY", title: TITLE, description: DESCRIPTION, url: "/" },
+    metadataBase: new URL(SITE_URL),
+    title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    openGraph: {
+        type: "website",
+        siteName: SITE_NAME,
+        locale: "es_UY",
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        images: [{ url: DEFAULT_OG_IMAGE }],
+    },
+    twitter: { card: "summary_large_image" },
 }
 
+export const viewport: Viewport = {
+    themeColor: "#042f2e",
+}
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", roboto.variable)}
     >
       <body className="min-h-full flex flex-col">

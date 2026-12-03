@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: "*",
             allow: "/",
+            //- Solo lo que exige sesión. Las páginas de acceso (login, registro, recuperar contraseña, verificar email)
+            //- NO se bloquean: tienen "noindex", y Google solo lo respeta si puede abrirlas
             disallow: [
                 "/api/",
                 "/admin",
@@ -23,11 +25,6 @@ export default function robots(): MetadataRoute.Robots {
                 "/mensajes",
                 "/favoritos",
                 "/publicaciones",
-                "/login",
-                "/registrarme",
-                "/verificar-email",
-                "/olvide-contrasena",
-                "/restablecer-contrasena",
             ],
         },
         sitemap: `${SITE_URL}/sitemap.xml`,

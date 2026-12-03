@@ -16,6 +16,9 @@ import { getListingDetails } from "@/features/actions/public/listings/get-listin
 import { telUrl, whatsappUrl } from "@/features/helpers/contact-phone"
 import { ContactForm } from "@/features/components/listing-details/ContactForm"
 import { ListingGallery } from "@/features/components/listings/ListingGallery"
+import { JsonLd } from "@/features/components/seo/JsonLd"
+import { createMetadata } from "@/features/constants/site/seo"
+import { SITE_URL } from "@/features/constants/site/url"
 import { cloudinaryUrl } from "@/lib/cloudinary"
 
 
@@ -34,20 +37,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (!listing) return { title: "Publicación no encontrada", robots: { index: false } }
 
-    const title = `${listing.title} | Corbench`
-    const description = listing.description.replace(/\s+/g, " ").slice(0, 155)
+    const country = CATALOG_COUNTRIES.find((c) => c.code === listing.country)
+    const operation = listing.operation === "RENT" ? "alquiler" : "venta"
+    const place = [listing.location, country?.name].filter(Boolean).join(", ")
 
-    return {
+    //- Sin "| Corbench": el template del layout (y el helper) ya lo agregan
+    const title = `${listing.title} en ${operation}${country ? ` en ${country.name}` : ""}`
+
+    //- Empieza con lo que más busca la gente (qué es, para qué operación y dónde) y sigue con la descripción del vendedor
+    const description = `${getMachineLabel(listing.machineType)} en ${operation}, ${place}. ${listing.description}`
+        .replace(/\s+/g, " ")
+        .slice(0, 155)
+        .trimEnd()
+
+    return createMetadata({
         title,
         description,
-        alternates: { canonical: `/maquinaria/${listing.slug}` },
-        openGraph: {
-            title,
-            description,
-            type: "website",
-            images: listing.images[0] ? [{ url: cloudinaryUrl(listing.images[0].publicId) }] : undefined,
-        },
-    }
+        path: `/maquinaria/${listing.slug}`,
+        image: listing.images[0] ? cloudinaryUrl(listing.images[0].publicId) : undefined,
+    })
 }
 
 async function ListingDetail({ params }: Props) {
@@ -90,17 +98,22 @@ async function ListingDetail({ params }: Props) {
         },
     ]
 
+    const url = `${SITE_URL}/maquinaria/${listing.slug}`
+    const images = listing.images.slice(0, 5).map((image) => cloudinaryUrl(image.publicId))
+
     //- Datos estructurados para Google. Solo las ventas llevan "oferta": un alquiler no es un precio de venta
-    const jsonLd = {
+    const productLd = {
         "@context": "https://schema.org",
         "@type": "Product",
         name: listing.title,
         description: listing.description,
+        url,
         category,
-        image: listing.images.slice(0, 5).map((image) => cloudinaryUrl(image.publicId)),
+        ...(images.length > 0 && { image: images }),
         ...(listing.operation === "SALE" && {
             offers: {
                 "@type": "Offer",
+                url,
                 price: listing.price,
                 priceCurrency: listing.currency,
                 availability: "https://schema.org/InStock",
@@ -113,12 +126,23 @@ async function ListingDetail({ params }: Props) {
         }),
     }
 
+    //- Es el mismo recorrido que se ve en pantalla: Google lo muestra en el resultado en lugar de la URL
+    const breadcrumbLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Maquinarias", item: `${SITE_URL}/maquinarias` },
+            ...(country
+                ? [{ "@type": "ListItem", position: 2, name: country.name, item: `${SITE_URL}/maquinarias/${country.slug}` }]
+                : []),
+            { "@type": "ListItem", position: country ? 3 : 2, name: listing.title },
+        ],
+    }
+
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-            />
+            <JsonLd data={productLd} />
+            <JsonLd data={breadcrumbLd} />
 
             <nav aria-label="Ruta" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <Link href="/maquinarias" className="hover:text-foreground hover:underline">Maquinarias</Link>

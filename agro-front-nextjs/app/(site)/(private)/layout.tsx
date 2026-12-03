@@ -4,6 +4,11 @@ import { VerifyEmailBanner } from "@/features/components/auth/verification/Verif
 import { DashboardSidebar } from "@/features/components/dashboard/sidebar/DashboardSidebar";
 import { AppBreadcrumb } from "@/features/components/global/breadcrumb/BreadCrumb-App";
 import { Suspense } from "react";
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+}
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
     return (

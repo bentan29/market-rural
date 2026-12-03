@@ -1,7 +1,13 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
 import { RedirectIfLoggedIn } from "@/features/components/auth/RedirectIfLoggedIn"
 import { LoginFormApp } from "@/features/components/auth/forms/LoginForm-App"
 import { AuthBackground } from "@/features/components/auth/AuthBackground"
+
+export const metadata: Metadata = {
+    title: "Ingresar",
+    robots: { index: false, follow: false },
+}
 
 type Props = {
     searchParams: Promise<{ next?: string | string[] }>

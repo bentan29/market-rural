@@ -3,11 +3,13 @@ import Link from "next/link"
 import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
 import { cn } from "@/lib/utils"
 import { LEGAL } from "@/features/constants/site/legal"
+import { createMetadata } from "@/features/constants/site/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createMetadata({
     title: "Nosotros",
     description: `Corbench es un marketplace de maquinaria para comprar, vender y alquilar en ${COUNTRIES_SENTENCE}.`,
-}
+    path: "/nosotros",
+})
 
 //- Opcional: sumá a las personas del equipo. Mientras la lista esté vacía, la sección no se muestra
 const TEAM: readonly { name: string; role: string; bio: string }[] = []

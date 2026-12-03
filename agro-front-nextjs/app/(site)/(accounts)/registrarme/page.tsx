@@ -1,7 +1,11 @@
-
-
+import type { Metadata } from "next"
 import { AuthBackground } from "@/features/components/auth/AuthBackground"
 import { RegisterFormApp } from "@/features/components/auth/forms/RegisterForm-App"
+
+export const metadata: Metadata = {
+    title: "Crear cuenta",
+    robots: { index: false, follow: false },
+}
 
 export default function RegistrarmePage() {
     return (
