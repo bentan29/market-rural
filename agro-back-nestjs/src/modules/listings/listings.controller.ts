@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Header, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ListingsService } from './listings.service';
 import { CreateListingDto } from './dto/create-listing.dto';
 import { AuthGuard } from '@nestjs/passport';
@@ -50,21 +50,21 @@ export class ListingsController {
   //- Marcamos una publicacion como destacada
   @Post(':id/feature')
   @HttpCode(200)
-  @UseGuards(AuthGuard('jwt'), SellerGuard)
+  @UseGuards(AuthGuard(), SellerGuard)
   feature(@CurrentSeller() sellerId: string, @Param('id') id: string) {
     return this.listingsService.feature(sellerId, id)
   }
 
   //- Anulamos destacada de una publicacion
   @Delete(':id/feature')
-  @UseGuards(AuthGuard('jwt'), SellerGuard)
+  @UseGuards(AuthGuard(), SellerGuard)
   unfeature(@CurrentSeller() sellerId: string, @Param('id') id: string) {
     return this.listingsService.unfeature(sellerId, id)
   }
 
   //- Editar publicacion
   @Patch(':id')
-  @UseGuards(AuthGuard('jwt'), SellerGuard)
+  @UseGuards(AuthGuard(), SellerGuard)
   update(
     @CurrentSeller() sellerId: string,
     @Param('id') id: string,
@@ -75,7 +75,7 @@ export class ListingsController {
 
   //- Cambiar el estado de la publicacion
   @Patch(':id/status')
-  @UseGuards(AuthGuard('jwt'), SellerGuard)
+  @UseGuards(AuthGuard(), SellerGuard)
   changeStatus(
     @CurrentSeller() sellerId: string,
     @Param('id') id: string,
@@ -103,8 +103,15 @@ export class ListingsController {
     return this.listingsService.findFeatured(limit)
   }
 
+  //- Slugs de las publicaciones visibles, para el sitemap
+  @Get('sitemap')
+  @Header('Cache-Control', 'public, max-age=300')
+  findForSitemap() {
+    return this.listingsService.findForSitemap()
+  }
+
   //- publicacion por slug
-  //- Va DESPUÉS de las rutas fijas (myListings, catalog): si no, ":slug" las capturaría
+  //- Va DESPUÉS de las rutas fijas (myListings, catalog, featured, sitemap): si no, ":slug" las capturaría
   @Get(':slug')
   getBySlug(@Param('slug') slug: string) {
     return this.listingsService.findPublicBySlug(slug)

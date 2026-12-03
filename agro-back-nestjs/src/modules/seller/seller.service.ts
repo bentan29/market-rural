@@ -208,7 +208,7 @@ export class SellerService {
         }
     }
 
-    
+
     //? -- Datos del perfil dado de baja, para precargar el formulario de reactivación.
     //? -- Devuelve { previous: null } si nunca fue vendedor o si el perfil está activo.
     async findPreviousForReactivation(userId: string) {
@@ -349,5 +349,16 @@ export class SellerService {
         })
 
         return { ...profile, listingsCount }
+    }
+
+
+    //? --- Para el sitemap: vendedores activos con al menos una publicación visible
+    async findForSitemap() {
+        return this.prismaClient.seller.findMany({
+            where: { deletedAt: null, listings: { some: publicListingWhere() } },
+            select: { slug: true, updatedAt: true },
+            orderBy: { updatedAt: 'desc' },
+            take: 5000,
+        })
     }
 }

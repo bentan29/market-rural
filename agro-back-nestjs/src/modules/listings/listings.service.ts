@@ -627,5 +627,16 @@ export class ListingsService {
     }
 
 
+    //? --- Para el sitemap: solo lo que se ve en el sitio. Tope: un sitemap admite hasta 50.000 URLs
+    async findForSitemap() {
+        return this.prismaClient.listing.findMany({
+            where: publicListingWhere(),
+            select: { slug: true, updatedAt: true },
+            orderBy: { updatedAt: 'desc' },
+            take: 5000,
+        })
+    }
+
+
 }
 

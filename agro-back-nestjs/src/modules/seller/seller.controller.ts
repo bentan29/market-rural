@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { SellerService } from './seller.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentSeller, GetUser } from 'src/core/decorators';
@@ -60,4 +60,12 @@ export class SellerController {
   findPublic(@Param('slug') slug: string) {
     return this.sellerService.findPublicBySlug(slug)
   }
+
+  //? --- Slugs de los vendedores con publicaciones visibles, para el sitemap
+  @Get('sitemap')
+  @Header('Cache-Control', 'public, max-age=300')
+  findForSitemap() {
+    return this.sellerService.findForSitemap()
+  }
+  
 }
