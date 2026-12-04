@@ -36,13 +36,6 @@ enum MachineCondition {
   USED
 }
 
-enum Currency {
-  USD
-  UYU
-  ARS
-  BRL
-  PYG
-}
 
 enum ListingStatus {
   DRAFT // Borrador: todavía no está publicada
@@ -108,7 +101,6 @@ model Listing {
   operation     ListingOperation
   rentPeriod    RentPeriod?
   condition     MachineCondition
-  currency      Currency         @default(USD)
   price         Decimal          @db.Decimal(12, 2)
   machineType   String
   year          Int
@@ -220,7 +212,6 @@ model Plan {
   id          String   @id @default(uuid())
   name        String   @unique
   price       Decimal  @db.Decimal(10, 2)
-  currency    Currency @default(USD)
   maxListings Int
   maxFeatured Int      @default(0) //- Cantidad de publicaciones destacadas por vendedor
   features    String[]

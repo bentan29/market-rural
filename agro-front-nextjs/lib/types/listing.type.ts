@@ -8,7 +8,6 @@ export type ListingType = {
   operation: 'SALE' | 'RENT'
   rentPeriod: 'DAY' | 'WEEK' | 'MONTH' | null
   condition: 'NEW' | 'USED'
-  currency: 'USD' | 'UYU' | 'ARS' | 'BRL' | 'PYG'
   price: number
   machineType: string
   horsepower: number | null

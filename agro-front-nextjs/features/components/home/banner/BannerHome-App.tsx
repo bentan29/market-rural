@@ -50,31 +50,37 @@ export const BannerHomeApp = () => {
     return (
         //- Alto mínimo (no fijo): en el celular el contenido es más largo y la sección tiene que poder crecer
         //- --header-height viene del layout de (site)
-        <section className="relative isolate flex min-h-[min(760px,calc(100svh-var(--header-height)))] w-full overflow-hidden bg-teal-950">
+        //- SIN overflow-hidden: si no, corta la lista desplegable del buscador. El recorte de los fondos va en su propia capa.
+        //- z-20: el banner (y el desplegable) quedan por encima de la sección que viene debajo
+        <section className="relative isolate z-20 flex min-h-[min(760px,calc(100svh-var(--header-height)))] w-full bg-teal-950">
 
-            <AuthBackground /> 
+            {/* Capa de fondos: aquí sí se recorta lo que se sale del banner */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
 
-            {/* 2. Imagen: decorativa, por eso no lleva texto alternativo */}
-            <Image
-                src={HERO_IMAGE}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="pointer-events-none z-10 object-cover object-[65%_center] opacity-40 md:opacity-80"
-                style={{
-                    maskImage: IMAGE_MASK,
-                    maskComposite: "intersect",
-                    WebkitMaskImage: IMAGE_MASK,
-                    WebkitMaskComposite: "source-in",
-                }}
-            />
+                <AuthBackground />
 
-            {/* 3. Velo: más fuerte a la izquierda, para que el título se lea aunque la imagen tenga detalles */}
-            <div className="pointer-events-none absolute inset-0 z-20 bg-linear-to-b from-teal-950/70 via-teal-950/45 to-teal-950/80 lg:bg-linear-to-r lg:from-teal-950/90 lg:via-teal-950/50 lg:to-teal-950/10" />
+                {/* 2. Imagen: decorativa, por eso no lleva texto alternativo */}
+                <Image
+                    src={HERO_IMAGE}
+                    alt=""
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="pointer-events-none z-10 object-cover object-[65%_center] opacity-40 md:opacity-80"
+                    style={{
+                        maskImage: IMAGE_MASK,
+                        maskComposite: "intersect",
+                        WebkitMaskImage: IMAGE_MASK,
+                        WebkitMaskComposite: "source-in",
+                    }}
+                />
 
-            {/* 4. Fundido inferior hacia el fondo de la página */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-linear-to-t from-black/50 to-transparent" />
+                {/* 3. Velo: más fuerte a la izquierda, para que el título se lea aunque la imagen tenga detalles */}
+                <div className="pointer-events-none absolute inset-0 z-20 bg-linear-to-b from-teal-950/70 via-teal-950/45 to-teal-950/80 lg:bg-linear-to-r lg:from-teal-950/90 lg:via-teal-950/50 lg:to-teal-950/10" />
+
+                {/* 4. Fundido inferior hacia el fondo de la página */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-linear-to-t from-black/50 to-transparent" />
+            </div>
 
             {/* 5. Contenido: texto y búsqueda a la izquierda, acciones a la derecha (debajo en pantallas chicas) */}
             <div className="relative z-30 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-12 text-white md:px-16 md:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
@@ -97,7 +103,7 @@ export const BannerHomeApp = () => {
                     </p>
 
                     {/* Buscador */}
-                    <HeroSearch/>
+                    <HeroSearch />
 
                     <ul className="flex flex-wrap gap-2">
                         {POPULAR.map(({ value, label }) => (

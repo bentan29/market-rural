@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { ButtonFavorite } from "./Button-Favorite"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
+import { formatPrice } from "@/features/helpers/format-price"
 
 const conditionLabel = {
     NEW: "Nueva",
@@ -67,15 +68,11 @@ interface Props {
 
 export function ListingCard({ listing }: Props) {
 
-    const { id, slug, title, operation, rentPeriod, condition, currency, price,
+    const { id, slug, title, operation, rentPeriod, condition, price,
         machineType, year, hours, horsepower, location, featured, coverImageId, seller,
     } = listing
 
-    const formattedPrice = new Intl.NumberFormat("es-UY", {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 0,
-    }).format(price)
+    const formattedPrice = formatPrice(price)
 
     const specs: Spec[] = [
         {

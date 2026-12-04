@@ -6,7 +6,7 @@ import {
     Max, MaxLength, Min, MinLength, ValidateIf,
     ValidateNested,
 } from 'class-validator'
-import { Currency, ListingOperation, MachineCondition, RentPeriod } from '@prisma/client'
+import { ListingOperation, MachineCondition, RentPeriod } from '@prisma/client'
 import { MACHINE_TYPES } from 'src/common/constants/machine-types'
 import { SELLER_COUNTRIES } from 'src/common/constants/seller.constants'
 import { MAX_LISTING_IMAGES } from 'src/common/constants/listing.constants'
@@ -70,8 +70,6 @@ export class CreateListingDto {
     @Max(5_000, { message: 'Potencia inválida' })
     horsepower?: number
 
-    @IsEnum(Currency, { message: 'Moneda inválida' })
-    currency: Currency
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
     @IsIn(SELLER_COUNTRIES, { message: 'País inválido' })

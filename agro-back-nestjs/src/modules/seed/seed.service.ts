@@ -9,7 +9,6 @@ import {
     ListingOperation,
     ListingStatus,
     MachineCondition,
-    Currency,
     RentPeriod,
 } from '@prisma/client';
 
@@ -101,12 +100,6 @@ const MACHINES = [
     },
 ] as const;
 
-const CURRENCIES: Record<string, Currency> = {
-    UY: Currency.UYU,
-    AR: Currency.ARS,
-    BR: Currency.BRL,
-    PY: Currency.PYG,
-};
 
 const BASE_PRICES: Record<string, number> = {
     UY: 85000,
@@ -242,7 +235,6 @@ export class SeedService {
                         ? MachineCondition.NEW
                         : MachineCondition.USED,
 
-                    currency: CURRENCIES[sellerData.country],
 
                     price: Number(price.toFixed(2)),
 

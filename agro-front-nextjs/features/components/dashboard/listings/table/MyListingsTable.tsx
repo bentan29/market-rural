@@ -49,7 +49,7 @@ function StatusBadges({ listing }: { listing: ListingType }) {
 function Price({ listing }: { listing: ListingType }) {
   return (
     <>
-      {formatPrice(listing.price, listing.currency)}
+      {formatPrice(listing.price)}
       {listing.operation === "RENT" && listing.rentPeriod && (
         <span className="ml-1 text-xs font-medium text-teal-900/60">
           {RENT_PERIOD_LABEL[listing.rentPeriod]}

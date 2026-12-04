@@ -31,7 +31,6 @@ export const LISTING_CARD_SELECT = {
     operation: true,
     rentPeriod: true,
     condition: true,
-    currency: true,
     price: true,
     machineType: true,
     year: true,

@@ -2,7 +2,7 @@ import { UpdateListingDto } from './dto/update-listing.dto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/prisma/prisma.module';
 import { CreateListingDto } from './dto/create-listing.dto';
-import { Currency, ListingOperation, ListingStatus, Prisma, RentPeriod, } from '@prisma/client';
+import { ListingOperation, ListingStatus, Prisma, RentPeriod, } from '@prisma/client';
 import { randomSuffix, slugify } from 'src/common/utils/slug.util';
 import { isSubscriptionActive } from 'src/common/utils/suscription.util';
 import { ListingsQueryDto, ListingsSort } from './dto/listings-query.dto';
@@ -160,7 +160,6 @@ export class ListingsService {
                     operation: true,
                     rentPeriod: true,
                     condition: true,
-                    currency: true,
                     price: true,
                     machineType: true,
                     year: true,
@@ -292,7 +291,7 @@ export class ListingsService {
             where: { id: listingId, sellerId },
             select: {
                 id: true, slug: true, title: true, operation: true, rentPeriod: true,
-                condition: true, currency: true, price: true, machineType: true, year: true,
+                condition: true, price: true, machineType: true, year: true,
                 hours: true, horsepower: true, location: true, country: true,
                 description: true, status: true, featuredUntil: true, createdAt: true,
                 images: {
@@ -482,7 +481,7 @@ export class ListingsService {
 
         const {
             q, seller, operation, type, condition, country, yearFrom, yearTo,
-            currency, minPrice, maxPrice, maxHours, minHorsepower, maxHorsepower, sort,
+            minPrice, maxPrice, maxHours, minHorsepower, maxHorsepower, sort,
         } = query
 
         const page = query.page ?? 1
@@ -513,9 +512,9 @@ export class ListingsService {
         const year = range(yearFrom, yearTo)
         if (year) filters.push({ year })
 
-        //- Los precios solo se comparan dentro de una misma moneda
+        //- Todos los precios están en dólares: se filtra directo por el rango
         const price = range(minPrice, maxPrice)
-        if (price) filters.push({ currency: currency ?? Currency.USD, price })
+        if (price) filters.push({ price })
 
         //- Las máquinas sin horas cargadas (por ejemplo, nuevas) no se excluyen del "hasta X horas"
         if (maxHours !== undefined) {
@@ -566,7 +565,6 @@ export class ListingsService {
                 operation: true,
                 rentPeriod: true,
                 condition: true,
-                currency: true,
                 price: true,
                 machineType: true,
                 year: true,

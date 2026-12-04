@@ -18,7 +18,6 @@ export const catalogParsers = {
     condition: parseAsArrayOf(parseAsStringLiteral(CATALOG_CONDITIONS)).withDefault([]),
     yearFrom: parseAsInteger,
     yearTo: parseAsInteger,
-    currency: parseAsStringLiteral(CATALOG_CURRENCIES),
     minPrice: parseAsInteger,
     maxPrice: parseAsInteger,
     maxHours: parseAsInteger,

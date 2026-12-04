@@ -23,7 +23,6 @@ export class SubscriptionService {
                         select: {
                             name: true,
                             price: true,
-                            currency: true,
                             maxListings: true,
                             maxFeatured: true,
                             features: true,

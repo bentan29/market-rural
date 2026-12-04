@@ -1,6 +1,6 @@
 import { Transform, Type } from 'class-transformer'
 import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator'
-import { Currency, ListingOperation, MachineCondition } from '@prisma/client'
+import { ListingOperation, MachineCondition } from '@prisma/client'
 import { MACHINE_TYPES } from 'src/common/constants/machine-types'
 import { PaginationDto } from 'src/common/dto/pagination.dto'
 import { SELLER_COUNTRIES } from 'src/common/constants/seller.constants'
@@ -76,9 +76,9 @@ export class ListingsQueryDto extends PaginationDto {
     yearTo?: number
 
     //- Precio: se compara dentro de una moneda (por defecto USD)
-    @IsOptional()
-    @IsEnum(Currency, { message: 'Moneda inválida' })
-    currency?: Currency
+    // @IsOptional()
+    // @IsEnum(Currency, { message: 'Moneda inválida' })
+    // currency?: Currency
 
     @IsOptional()
     @Transform(emptyToUndefined)

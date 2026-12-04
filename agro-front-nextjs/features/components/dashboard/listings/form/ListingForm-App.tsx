@@ -23,7 +23,8 @@ import {
 import { SegmentedControl } from "./SegmentedControl"
 import { FormSection } from "./form-section"
 import {
-  CONDITION_OPTIONS, CURRENCY_OPTIONS, OPERATION_OPTIONS, RENT_PERIOD_OPTIONS, RENT_PERIOD_UNIT,
+  CONDITION_OPTIONS,
+  OPERATION_OPTIONS, RENT_PERIOD_OPTIONS, RENT_PERIOD_UNIT,
 } from "@/features/constants/listings/listings.constants"
 import { ImagesChange, ListingImagesField } from "@/features/components/dashboard/listings/form/ListingImagesField"
 
@@ -70,7 +71,6 @@ export function ListingFormApp({
       year: "",
       hours: "",
       horsepower: "",
-      currency: "USD",
       price: "",
       description: "",
       country: defaultCountry ?? "",
@@ -83,7 +83,6 @@ export function ListingFormApp({
 
   const operation = useWatch({ control, name: "operation" })
   const rentPeriod = useWatch({ control, name: "rentPeriod" })
-  const currency = useWatch({ control, name: "currency" })
   const description = useWatch({ control, name: "description" })
 
   const isRent = operation === "RENT"
@@ -305,21 +304,6 @@ export function ListingFormApp({
 
         {/* Precio */}
         <FormSection title="Precio">
-          <Controller
-            name="currency"
-            control={control}
-            render={({ field }) => (
-              <Field>
-                <FieldLabel>Moneda</FieldLabel>
-                <SegmentedControl
-                  ariaLabel="Moneda"
-                  options={CURRENCY_OPTIONS}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              </Field>
-            )}
-          />
 
           <Controller
             name="price"
@@ -331,7 +315,7 @@ export function ListingFormApp({
                 </FieldLabel>
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-muted-foreground">
-                    {currency}
+                    US$
                   </span>
                   <Input
                     {...field}
@@ -342,9 +326,9 @@ export function ListingFormApp({
                     aria-invalid={fieldState.invalid}
                   />
                 </div>
-                {isRent && rentPeriod && (
-                  <FieldDescription>Por {RENT_PERIOD_UNIT[rentPeriod]}</FieldDescription>
-                )}
+                <FieldDescription>
+                  Precio en dólares estadounidenses (USD){isRent && rentPeriod ? ` · Por ${RENT_PERIOD_UNIT[rentPeriod]}` : ""}
+                </FieldDescription>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}

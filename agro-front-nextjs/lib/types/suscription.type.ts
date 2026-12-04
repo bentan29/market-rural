@@ -7,7 +7,6 @@ export type SuscriptionType = {
   plan: {
     name: string
     price: number
-    currency: 'USD' | 'UYU' | 'ARS'
     maxListings: number
     maxFeatured: number
     features: string[]

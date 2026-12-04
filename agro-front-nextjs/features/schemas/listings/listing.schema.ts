@@ -10,8 +10,6 @@ import { UploadedImage } from "@/features/actions/private/images/upload-image"
 export const OPERATIONS = ["SALE", "RENT"] as const
 export const RENT_PERIODS = ["DAY", "WEEK", "MONTH"] as const
 export const CONDITIONS = ["NEW", "USED"] as const
-//- Tienen que ser las mismas monedas que el enum Currency de Prisma
-export const CURRENCIES = ["USD", "UYU", "ARS", "BRL", "PYG"] as const // BRL = Real Brasileño, PYG = Guarani Paraguayo
 
 export const MACHINE_ITEMS: readonly MachineItem[] = MACHINE_GROUPS.flatMap<MachineItem>((group) => group.items)
 
@@ -91,7 +89,6 @@ export const listingFormSchema = z
         .max(5_000, "Potencia inválida")
         .optional(),
     ),
-    currency: z.enum(CURRENCIES),
     price: requiredPrice().pipe(
       z
         .number()

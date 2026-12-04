@@ -19,13 +19,6 @@ export const CONDITION_OPTIONS = [
   { value: "USED", label: "Usada" },
 ] as const satisfies readonly SegmentedOption<ListingFormInput["condition"]>[]
 
-export const CURRENCY_OPTIONS = [
-  { value: "USD", label: "USD" },
-  { value: "UYU", label: "UYU" },
-  { value: "ARS", label: "ARS" },
-  { value: "BRL", label: "BRL" }, //- Peso brasilero real
-  { value: "PYG", label: "PYG" }, //- Peso paraguayo guarani
-] as const satisfies readonly SegmentedOption<ListingFormInput["currency"]>[]
 
 export const RENT_PERIOD_UNIT = {
   DAY: "día",

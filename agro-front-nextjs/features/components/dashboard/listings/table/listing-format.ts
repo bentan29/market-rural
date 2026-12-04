@@ -1,10 +1,7 @@
-import type {ListingType } from '@/lib/types/listing.type'
+export { formatPrice } from '@/features/helpers/format-price'
 
 export const RENT_PERIOD_LABEL = { DAY: '/ día', WEEK: '/ semana', MONTH: '/ mes' } as const
 export const CONDITION_LABEL = { NEW: 'Nueva', USED: 'Usada' } as const
-
-export const formatPrice = (price: number, currency: ListingType['currency']) =>
-  new Intl.NumberFormat('es-UY', { style: 'currency', currency, maximumFractionDigits: 0 }).format(price)
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat('es-UY', { dateStyle: 'medium' }).format(new Date(iso))

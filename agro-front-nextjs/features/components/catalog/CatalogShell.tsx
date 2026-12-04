@@ -1,6 +1,6 @@
 import { Suspense } from "react"
-import { PageTitle } from "@/features/components/global/header/PageTitle"
 import type { CatalogCountry } from "@/features/constants/catalog/countries"
+import { CatalogHeader } from "./CatalogHeader"
 import { CatalogResults } from "./CatalogResults"
 
 
@@ -11,11 +11,8 @@ type Props = {
 
 export function CatalogShell({ country, searchParams }: Props) {
     return (
-        <div className="flex flex-col gap-8 mb-10">
-            <PageTitle
-                eyebrow="Catálogo"
-                title={country ? `Maquinaria agrícola en ${country.name}` : "Maquinaria agrícola en venta y alquiler"}
-            />
+        <div className="flex flex-col gap-6 mb-10">
+            <CatalogHeader country={country} />
 
             <Suspense fallback={<div className="h-40 animate-pulse rounded-sm bg-muted" />}>
                 <CatalogResults

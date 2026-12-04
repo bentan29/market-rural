@@ -20,6 +20,7 @@ import { JsonLd } from "@/features/components/seo/JsonLd"
 import { createMetadata } from "@/features/constants/site/seo"
 import { SITE_URL } from "@/features/constants/site/url"
 import { cloudinaryUrl } from "@/lib/cloudinary"
+import { formatPrice, PRICE_CURRENCY } from "@/features/helpers/format-price"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -69,11 +70,7 @@ async function ListingDetail({ params }: Props) {
     const country = CATALOG_COUNTRIES.find((c) => c.code === listing.country)
     const category = getMachineLabel(listing.machineType)
 
-    const price = new Intl.NumberFormat("es-UY", {
-        style: "currency",
-        currency: listing.currency,
-        maximumFractionDigits: 0,
-    }).format(listing.price)
+    const price = formatPrice(listing.price)
 
     const waText = `Hola ${seller.displayName}, vi "${listing.title}" en Corbench y me interesa.`
     const wa = seller.whatsapp ? whatsappUrl(seller.whatsapp, seller.country, waText) : null
@@ -115,7 +112,7 @@ async function ListingDetail({ params }: Props) {
                 "@type": "Offer",
                 url,
                 price: listing.price,
-                priceCurrency: listing.currency,
+                priceCurrency: PRICE_CURRENCY,
                 availability: "https://schema.org/InStock",
                 itemCondition:
                     listing.condition === "NEW"

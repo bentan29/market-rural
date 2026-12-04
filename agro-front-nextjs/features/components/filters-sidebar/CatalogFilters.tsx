@@ -6,7 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar"
 import {
     CATALOG_CONDITIONS,
-    CATALOG_CURRENCIES,
+    // CATALOG_CURRENCIES,
     CATALOG_OPERATIONS,
 } from "@/features/Nuqs/catalog/catalog-search-params"
 import { useCatalogFilters } from "@/features/Nuqs/catalog/use-catalog-filters"
@@ -19,6 +19,9 @@ const OPERATION_LABEL = { SALE: "Venta", RENT: "Alquiler" } as const
 const CONDITION_LABEL = { NEW: "Nueva", USED: "Usada" } as const
 const YEAR_PRESETS = [2020, 2015, 2010] as const
 const MAX_YEAR = new Date().getFullYear() + 1
+
+//- Todos los precios están en dólares
+const PRICE_PREFIX = "US$"
 
 //- Búsqueda de texto: escribe en la URL 500 ms después de dejar de tipear
 function SearchField({ value, onCommit }: { value: string; onCommit: (value: string) => void }) {
@@ -90,7 +93,6 @@ export function CatalogFilters() {
             condition: [],
             yearFrom: null,
             yearTo: null,
-            currency: null,
             minPrice: null,
             maxPrice: null,
             maxHours: null,
@@ -98,8 +100,6 @@ export function CatalogFilters() {
             maxHorsepower: null,
             page: 1,
         })
-
-    const currency = f.currency ?? "USD"
 
     return (
         <Sidebar
@@ -220,20 +220,8 @@ export function CatalogFilters() {
                     </div>
                 </FilterSection>
 
-                <FilterSection index={5} title="Precio" count={f.minPrice !== null || f.maxPrice !== null ? 1 : 0}>
+                <FilterSection index={5} title="Precio (USD)" count={f.minPrice !== null || f.maxPrice !== null ? 1 : 0}>
                     <div className="space-y-3">
-                        <div className="flex flex-wrap gap-1.5">
-                            {CATALOG_CURRENCIES.map((code) => (
-                                <FilterChip
-                                    key={code}
-                                    active={currency === code}
-                                    onClick={() => setF({ currency: code === "USD" ? null : code, page: 1 })}
-                                    className="h-7 px-2.5 font-mono"
-                                >
-                                    {code}
-                                </FilterChip>
-                            ))}
-                        </div>
 
                         <div className="grid grid-cols-2 gap-2">
                             <NumberField
@@ -241,7 +229,7 @@ export function CatalogFilters() {
                                 value={f.minPrice}
                                 onCommit={(minPrice) => setF({ minPrice, page: 1 })}
                                 placeholder="0"
-                                prefix={currency}
+                                prefix={PRICE_PREFIX}
                                 min={0}
                                 max={9_999_999_999}
                             />
@@ -250,7 +238,7 @@ export function CatalogFilters() {
                                 value={f.maxPrice}
                                 onCommit={(maxPrice) => setF({ maxPrice, page: 1 })}
                                 placeholder="Sin tope"
-                                prefix={currency}
+                                prefix={PRICE_PREFIX}
                                 min={0}
                                 max={9_999_999_999}
                             />

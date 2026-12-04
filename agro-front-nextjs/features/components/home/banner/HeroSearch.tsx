@@ -2,7 +2,8 @@
 
 import Form from "next/form"
 import Link from "next/link"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { MACHINE_GROUPS, type MachineItem, type MachineType } from "@/features/constants/products/type-machine.constant"
@@ -163,12 +164,51 @@ function useTypedPlaceholder(words: readonly string[], active: boolean) {
     return text
 }
 
+//- Posición de la lista: fija en pantalla, pegada debajo del buscador.
+//- Se dibuja en <body> (portal), así ningún contenedor con overflow o z-index puede cortarla ni taparla
+function useDropdownPosition(anchorRef: React.RefObject<HTMLElement | null>, enabled: boolean) {
+    const [style, setStyle] = useState<React.CSSProperties | null>(null)
+
+    useLayoutEffect(() => {
+        if (!enabled) return
+
+        const update = () => {
+            const element = anchorRef.current
+            if (!element) return
+
+            const rect = element.getBoundingClientRect()
+            const top = rect.bottom + 8
+
+            setStyle({
+                position: "fixed",
+                top,
+                left: rect.left,
+                width: rect.width,
+                //- Nunca más alta que el espacio que queda hasta el borde de la pantalla
+                maxHeight: Math.max(160, Math.min(384, window.innerHeight - top - 16)),
+            })
+        }
+
+        update()
+        window.addEventListener("resize", update)
+        window.addEventListener("scroll", update, true)
+
+        return () => {
+            window.removeEventListener("resize", update)
+            window.removeEventListener("scroll", update, true)
+        }
+    }, [anchorRef, enabled])
+
+    return enabled ? style : null
+}
+
 export function HeroSearch() {
     const id = useId()
     const inputId = `${id}-input`
     const listId = `${id}-list`
     const optionId = (index: number) => `${id}-option-${index}`
     const inputRef = useRef<HTMLInputElement>(null)
+    const barRef = useRef<HTMLDivElement>(null)
     const byKeyboard = useRef(false)
 
     const [value, setValue] = useState("")
@@ -213,6 +253,8 @@ export function HeroSearch() {
     const query = value.trim()
 
     const placeholder = useTypedPlaceholder(EXAMPLES, !focused && value === "")
+
+    const panelStyle = useDropdownPosition(barRef, showList || showEmpty)
 
     //- Con el teclado, la opción resaltada se desplaza a la vista (la lista es larga)
     useEffect(() => {
@@ -308,7 +350,10 @@ export function HeroSearch() {
             {/* El campo visible no se envía: solo viaja el tipo elegido */}
             {selected && <input type="hidden" name={TYPE_PARAM} value={selected.value} />}
 
-            <div className="flex h-14 items-center gap-2 rounded-sm bg-white p-1.5 shadow-xl shadow-black/30 focus-within:ring-2 focus-within:ring-lime-400">
+            <div
+                ref={barRef}
+                className="flex h-14 items-center gap-2 rounded-sm bg-white p-1.5 shadow-xl shadow-black/30 focus-within:ring-2 focus-within:ring-lime-400"
+            >
                 <HugeiconsIcon icon={Search01Icon} size={20} className="ml-3 shrink-0 text-teal-900/50" />
 
                 <input
@@ -366,86 +411,95 @@ export function HeroSearch() {
                 </button>
             </div>
 
-            {showEmpty && (
-                //- preventDefault: el campo no pierde el foco y el enlace se puede tocar
-                <div
-                    onMouseDown={(event) => event.preventDefault()}
-                    className="absolute inset-x-0 top-full z-50 mt-2 space-y-2 rounded-sm bg-white px-4 py-3 text-sm text-teal-950 shadow-2xl ring-1 ring-black/10"
-                >
-                    <p>
-                        {query ? (
-                            <>
-                                No hay tipos de máquina para «<strong className="font-semibold">{query}</strong>».
-                            </>
-                        ) : (
-                            "Todavía no hay máquinas publicadas."
-                        )}
-                    </p>
-                    <Link href="/maquinarias" className="inline-block font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700">
-                        Buscar por marca o modelo en el catálogo →
-                    </Link>
-                </div>
-            )}
-
-            {showList && (
-                <div
-                    id={listId}
-                    role="listbox"
-                    aria-label="Tipos de máquina"
-                    className="absolute inset-x-0 top-full z-50 mt-2 max-h-96 overflow-auto rounded-sm bg-white pb-1 text-teal-950 shadow-2xl ring-1 ring-black/10"
-                >
-                    {sections.map((section) => (
-                        <div key={section.label ?? "resultados"} role="group" aria-label={section.label ?? "Resultados"}>
-                            {section.label && (
-                                <p
-                                    aria-hidden
-                                    className="sticky top-0 z-10 bg-white px-4 pt-3 pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-950/45"
-                                >
-                                    {section.label}
+            {/* Las listas se dibujan en <body>: nada del layout las corta ni las tapa */}
+            {panelStyle &&
+                createPortal(
+                    <>
+                        {showEmpty && (
+                            //- preventDefault: el campo no pierde el foco y el enlace se puede tocar
+                            <div
+                                onMouseDown={(event) => event.preventDefault()}
+                                style={panelStyle}
+                                className="z-[1000] space-y-2 rounded-sm bg-white px-4 py-3 text-sm text-teal-950 shadow-2xl ring-1 ring-black/10"
+                            >
+                                <p>
+                                    {query ? (
+                                        <>
+                                            No hay tipos de máquina para «<strong className="font-semibold">{query}</strong>».
+                                        </>
+                                    ) : (
+                                        "Todavía no hay máquinas publicadas."
+                                    )}
                                 </p>
-                            )}
+                                <Link href="/maquinarias" className="inline-block font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700">
+                                    Buscar por marca o modelo en el catálogo →
+                                </Link>
+                            </div>
+                        )}
 
-                            {section.options.map((option) => {
-                                counter += 1
-                                const index = counter
-                                const count = countOf(option)
-                                const right =
-                                    count !== null && count > 0
-                                        ? `${count} ${count === 1 ? "publicada" : "publicadas"}`
-                                        : grouped
-                                            ? ""
-                                            : option.group
-
-                                return (
-                                    <div
-                                        key={option.value}
-                                        id={optionId(index)}
-                                        role="option"
-                                        aria-selected={activeIndex === index}
-                                        //- preventDefault: el campo no pierde el foco al tocar una opción
-                                        onMouseDown={(event) => event.preventDefault()}
-                                        onClick={() => select(option)}
-                                        onMouseEnter={() => {
-                                            byKeyboard.current = false
-                                            setActive(index)
-                                        }}
-                                        className={cn(
-                                            "flex cursor-pointer items-center justify-between gap-4 px-4 py-2 text-sm",
-                                            activeIndex === index && "bg-teal-50",
-                                            selected?.value === option.value && "font-semibold",
+                        {showList && (
+                            <div
+                                id={listId}
+                                role="listbox"
+                                aria-label="Tipos de máquina"
+                                style={panelStyle}
+                                className="z-[1000] overflow-auto rounded-sm bg-white pb-1 text-teal-950 shadow-2xl ring-1 ring-black/10"
+                            >
+                                {sections.map((section) => (
+                                    <div key={section.label ?? "resultados"} role="group" aria-label={section.label ?? "Resultados"}>
+                                        {section.label && (
+                                            <p
+                                                aria-hidden
+                                                className="sticky top-0 z-10 bg-white px-4 pt-3 pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-950/45"
+                                            >
+                                                {section.label}
+                                            </p>
                                         )}
-                                    >
-                                        <span>
-                                            <Highlight label={option.label} query={filterText} />
-                                        </span>
-                                        {right && <span className="shrink-0 text-xs text-teal-950/50">{right}</span>}
+
+                                        {section.options.map((option) => {
+                                            counter += 1
+                                            const index = counter
+                                            const count = countOf(option)
+                                            const right =
+                                                count !== null && count > 0
+                                                    ? `${count} ${count === 1 ? "publicada" : "publicadas"}`
+                                                    : grouped
+                                                        ? ""
+                                                        : option.group
+
+                                            return (
+                                                <div
+                                                    key={option.value}
+                                                    id={optionId(index)}
+                                                    role="option"
+                                                    aria-selected={activeIndex === index}
+                                                    //- preventDefault: el campo no pierde el foco al tocar una opción
+                                                    onMouseDown={(event) => event.preventDefault()}
+                                                    onClick={() => select(option)}
+                                                    onMouseEnter={() => {
+                                                        byKeyboard.current = false
+                                                        setActive(index)
+                                                    }}
+                                                    className={cn(
+                                                        "flex cursor-pointer items-center justify-between gap-4 px-4 py-2 text-sm",
+                                                        activeIndex === index && "bg-teal-50",
+                                                        selected?.value === option.value && "font-semibold",
+                                                    )}
+                                                >
+                                                    <span>
+                                                        <Highlight label={option.label} query={filterText} />
+                                                    </span>
+                                                    {right && <span className="shrink-0 text-xs text-teal-950/50">{right}</span>}
+                                                </div>
+                                            )
+                                        })}
                                     </div>
-                                )
-                            })}
-                        </div>
-                    ))}
-                </div>
-            )}
+                                ))}
+                            </div>
+                        )}
+                    </>,
+                    document.body,
+                )}
 
             {/* Avisa a los lectores de pantalla qué pasa con lo escrito */}
             <div role="status" className="sr-only">
