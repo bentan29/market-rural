@@ -4,11 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { DeleteRowIcon, Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar"
-import {
-    CATALOG_CONDITIONS,
-    // CATALOG_CURRENCIES,
-    CATALOG_OPERATIONS,
-} from "@/features/Nuqs/catalog/catalog-search-params"
+import { CATALOG_CONDITIONS, CATALOG_OPERATIONS, } from "@/features/Nuqs/catalog/catalog-search-params"
 import { useCatalogFilters } from "@/features/Nuqs/catalog/use-catalog-filters"
 import { CountrySwitcher } from "./CountrySwitcher"
 import { TypeFilter } from "./TypeFilter"
@@ -67,7 +63,7 @@ function SearchField({ value, onCommit }: { value: string; onCommit: (value: str
 }
 
 export function CatalogFilters() {
-    
+
     const { isMobile, setOpenMobile } = useSidebar()
     const [isPending, startTransition] = useTransition()
     const [f, setF] = useCatalogFilters(startTransition)
@@ -142,7 +138,10 @@ export function CatalogFilters() {
 
                 <div className="flex flex-col gap-4 p-3">
 
-                    <SearchField value={f.q} onCommit={commitSearch} />
+                    <SearchField
+                        value={f.q}
+                        onCommit={commitSearch}
+                    />
 
                     <CountrySwitcher />
                 </div>

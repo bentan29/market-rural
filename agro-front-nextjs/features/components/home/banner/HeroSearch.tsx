@@ -341,7 +341,7 @@ export function HeroSearch() {
                 }
                 setOpen(false)
             }}
-            className="relative w-full max-w-xl"
+            className="relative w-full min-w-0 max-w-xl"
         >
             <label htmlFor={inputId} className="sr-only">
                 Tipo de máquina
@@ -352,9 +352,9 @@ export function HeroSearch() {
 
             <div
                 ref={barRef}
-                className="flex h-14 items-center gap-2 rounded-sm bg-white p-1.5 shadow-xl shadow-black/30 focus-within:ring-2 focus-within:ring-lime-400"
+                className="flex h-14 w-full min-w-0 items-center gap-1.5 rounded-sm bg-white p-1.5 sm:gap-2 shadow-xl shadow-black/30 focus-within:ring-2 focus-within:ring-lime-400"
             >
-                <HugeiconsIcon icon={Search01Icon} size={20} className="ml-3 shrink-0 text-teal-900/50" />
+                <HugeiconsIcon icon={Search01Icon} size={20} className="ml-2 shrink-0 text-teal-900/50 sm:ml-3" />
 
                 <input
                     ref={inputRef}
@@ -387,7 +387,8 @@ export function HeroSearch() {
                     aria-controls={listId}
                     aria-autocomplete="list"
                     aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-                    className="min-w-0 flex-1 bg-transparent text-base text-teal-950 outline-none placeholder:text-teal-950/45"
+                    //- w-0: sin esto el input aporta su ancho intrínseco (~20 caracteres) al min-content y empuja al contenedor
+                    className="w-0 min-w-0 flex-1 truncate bg-transparent text-base text-teal-950 outline-none placeholder:text-teal-950/45"
                 />
 
                 {value ? (
@@ -400,12 +401,12 @@ export function HeroSearch() {
                         <HugeiconsIcon icon={Cancel01Icon} size={16} />
                     </button>
                 ) : (
-                    <Chevron className="mr-1 size-5 shrink-0 text-teal-950/40" />
+                    <Chevron className="mr-1 hidden size-5 shrink-0 text-teal-950/40 min-[400px]:block" />
                 )}
 
                 <button
                     type="submit"
-                    className="h-full shrink-0 rounded-xs bg-brand px-5 text-sm font-semibold text-brand-foreground outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-teal-950"
+                    className="h-full shrink-0 rounded-xs bg-brand px-4 text-sm sm:px-5 font-semibold text-brand-foreground outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-teal-950"
                 >
                     Buscar
                 </button>

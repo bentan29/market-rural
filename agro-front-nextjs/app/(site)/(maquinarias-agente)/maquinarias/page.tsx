@@ -13,5 +13,10 @@ export const metadata: Metadata = createMetadata({
 export default function MaquinariasPage({ searchParams }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-    return <CatalogShell country={null} searchParams={searchParams} />
+    return (
+        <CatalogShell
+            country={null}
+            searchParams={searchParams}
+        />
+    )
 }

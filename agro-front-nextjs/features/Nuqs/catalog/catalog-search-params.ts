@@ -7,7 +7,6 @@ import {
 
 export const CATALOG_OPERATIONS = ["SALE", "RENT"] as const
 export const CATALOG_CONDITIONS = ["NEW", "USED"] as const
-export const CATALOG_CURRENCIES = ["USD", "UYU", "ARS", "BRL", "PYG"] as const
 export const CATALOG_SORTS = ["newest", "price_asc", "price_desc", "year_asc", "year_desc"] as const
 
 //- Los nombres son los mismos que los de ListingsQueryDto en Nest. El país NO está acá: va en la ruta
