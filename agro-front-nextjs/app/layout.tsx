@@ -9,7 +9,7 @@ import { FavoriteProvider } from "@/features/providers/FavoritesProvider";
 import { SITE_URL } from "@/features/constants/site/url";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/features/constants/site/seo";
 
-const roboto = Roboto({subsets:['latin'],variable:'--font-sans'});
+const roboto = Roboto({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,23 +22,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(SITE_URL),
-    title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "es_UY",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    applicationName: SITE_NAME,
-    openGraph: {
-        type: "website",
-        siteName: SITE_NAME,
-        locale: "es_UY",
-        title: SITE_TITLE,
-        description: SITE_DESCRIPTION,
-        images: [{ url: DEFAULT_OG_IMAGE }],
-    },
-    twitter: { card: "summary_large_image" },
+    images: [{ url: DEFAULT_OG_IMAGE }],
+  },
+  twitter: { card: "summary_large_image" },
+  verification: {
+    google: "MdvW4LgeHQrPX9n4-3h5x407zVm5RImt4DAF9QvlDiY",
+  },
 }
 
 export const viewport: Viewport = {
-    themeColor: "#042f2e",
+  themeColor: "#042f2e",
 }
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -55,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Toaster />
           </AuthProvider>
         </NuqsAdapter>
-        </body>
+      </body>
     </html>
   );
 }
