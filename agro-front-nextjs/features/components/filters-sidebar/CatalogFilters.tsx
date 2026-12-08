@@ -146,7 +146,7 @@ export function CatalogFilters() {
                     <CountrySwitcher />
                 </div>
 
-                <FilterSection index={1} title="Operación" count={f.operation.length} defaultOpen>
+                <FilterSection index={1} title="Operación" count={f.operation.length} defaultOpen={!isMobile}>
                     <div className="grid grid-cols-2 gap-2">
                         {CATALOG_OPERATIONS.map((operation) => (
                             <FilterChip
@@ -161,7 +161,7 @@ export function CatalogFilters() {
                     </div>
                 </FilterSection>
 
-                <FilterSection index={2} title="Tipo de máquina" count={f.type.length} defaultOpen>
+                <FilterSection index={2} title="Tipo de máquina" count={f.type.length} defaultOpen={!isMobile}>
                     <TypeFilter selected={f.type} onChange={(type) => setF({ type, page: 1 })} />
                 </FilterSection>
 

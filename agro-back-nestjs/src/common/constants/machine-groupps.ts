@@ -108,6 +108,44 @@ export const MACHINE_GROUPS = [
     ],
   },
   {
+    label: "Camiones",
+    items: [
+      { value: "truck", label: "Camión" },
+      { value: "light_truck", label: "Camión liviano" },
+      { value: "tractor_unit", label: "Tractocamión" },
+      { value: "dump_truck", label: "Camión volcador" },
+      { value: "box_truck", label: "Camión furgón" },
+      { value: "flatbed_truck", label: "Camión playo" },
+      { value: "stake_truck", label: "Camión con baranda" },
+      { value: "refrigerated_truck", label: "Camión frigorífico" },
+      { value: "tanker_truck", label: "Camión cisterna" },
+      { value: "crane_truck", label: "Camión con hidrogrúa" },
+      { value: "tow_truck", label: "Camión de auxilio" },
+      { value: "hook_lift_truck", label: "Camión portacontenedores" },
+      { value: "concrete_mixer_truck", label: "Camión mixer hormigonero" },
+      { value: "concrete_pump_truck", label: "Camión bomba de hormigón" },
+      { value: "garbage_truck", label: "Camión recolector" },
+      { value: "vacuum_truck", label: "Camión desobstructor" },
+      { value: "mining_truck", label: "Camión minero" },
+    ],
+  },
+  {
+    label: "Semirremolques y acoplados",
+    items: [
+      { value: "semi_trailer", label: "Semirremolque" },
+      { value: "box_semi_trailer", label: "Semirremolque furgón" },
+      { value: "flatbed_semi_trailer", label: "Semirremolque playo" },
+      { value: "dump_semi_trailer", label: "Semirremolque volcador" },
+      { value: "tanker_semi_trailer", label: "Semirremolque cisterna" },
+      { value: "refrigerated_semi_trailer", label: "Semirremolque frigorífico" },
+      { value: "lowboy_trailer", label: "Semirremolque cama baja" },
+      { value: "container_chassis", label: "Chasis portacontenedor" },
+      { value: "car_carrier", label: "Autotransportador" },
+      { value: "full_trailer", label: "Acoplado" },
+      { value: "b_train", label: "Bitrén" },
+    ],
+  },
+  {
     label: "Carga y construcción",
     items: [
       { value: "loader", label: "Pala cargadora" },
@@ -120,6 +158,42 @@ export const MACHINE_GROUPS = [
       { value: "skid_steer", label: "Minicargadora" },
       { value: "telehandler", label: "Manipulador telescópico" },
       { value: "forklift", label: "Autoelevador" },
+    ],
+  },
+  {
+    label: "Obras viales y áridos",
+    items: [
+      { value: "road_roller", label: "Rodillo compactador" },
+      { value: "plate_compactor", label: "Placa compactadora" },
+      { value: "asphalt_paver", label: "Terminadora de asfalto" },
+      { value: "asphalt_milling_machine", label: "Fresadora de asfalto" },
+      { value: "dumper", label: "Dúmper" },
+      { value: "trencher", label: "Zanjadora" },
+      { value: "pile_driver", label: "Hincadora de pilotes" },
+      { value: "drilling_rig", label: "Perforadora" },
+      { value: "rock_crusher", label: "Trituradora de áridos" },
+      { value: "screening_plant", label: "Zaranda" },
+      { value: "concrete_mixer", label: "Hormigonera" },
+      { value: "concrete_pump", label: "Bomba de hormigón" },
+    ],
+  },
+  {
+    label: "Grúas y plataformas",
+    items: [
+      { value: "mobile_crane", label: "Grúa móvil" },
+      { value: "crawler_crane", label: "Grúa sobre orugas" },
+      { value: "tower_crane", label: "Grúa torre" },
+      { value: "boom_lift", label: "Plataforma elevadora articulada" },
+      { value: "scissor_lift", label: "Plataforma elevadora tijera" },
+    ],
+  },
+  {
+    label: "Generación y equipos",
+    items: [
+      { value: "generator", label: "Grupo electrógeno" },
+      { value: "air_compressor", label: "Compresor de aire" },
+      { value: "light_tower", label: "Torre de iluminación" },
+      { value: "water_pump", label: "Motobomba" },
     ],
   },
   {
@@ -152,3 +226,13 @@ export const MACHINE_GROUPS = [
 
 export type MachineItem = (typeof MACHINE_GROUPS)[number]["items"][number]
 export type MachineType = MachineItem["value"]
+
+//- Una lista con tipo común: evita la unión de tuplas que rompe flatMap
+const ALL_GROUPS: readonly { readonly label: string; readonly items: readonly MachineItem[] }[] = MACHINE_GROUPS
+
+const LABEL_BY_VALUE: ReadonlyMap<string, string> = new Map(
+  ALL_GROUPS.flatMap((group) => group.items.map((item) => [item.value, item.label] as const)),
+)
+
+//- Nombre legible de un tipo. Si el valor no existe (dato viejo), devuelve el valor tal cual
+export const getMachineLabel = (value: string): string => LABEL_BY_VALUE.get(value) ?? value

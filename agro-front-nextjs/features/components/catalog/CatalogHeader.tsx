@@ -7,42 +7,23 @@ type Props = {
 
 export function CatalogHeader({ country }: Props) {
     return (
-        <header className="relative isolate overflow-hidden rounded-sm bg-teal-950 px-6 py-4 text-white md:px-8 md:py-6">
+        <header className="flex flex-col gap-1.5 border-b border-teal-950/10 pb-5">
 
-            {/* Brillo suave en la esquina, como el banner de inicio */}
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_100%_0%,rgba(163,230,53,0.16),transparent_60%)]"
-            />
-
-            {/* Barra lima lateral */}
-            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-lime-400" />
-
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.3em] text-white/70">
-                <span aria-hidden className="h-px w-8 bg-lime-400" />
-                Catálogo
-                {country && (
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-balance text-2xl font-semibold tracking-tight text-teal-950 sm:text-3xl">
+                {country ? (
                     <>
-                        <span aria-hidden className="text-white/30">/</span>
-                        <span className="inline-flex items-center gap-2">
-                            <CountryFlag code={country.code} />
-                            {country.name}
-                        </span>
+                        Maquinaria en {country.name}
+                        <CountryFlag code={country.code} />
                     </>
+                ) : (
+                    "Maquinaria en venta y alquiler"
                 )}
-            </p>
-
-            <h1 className="mt-3 max-w-3xl text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                Maquinaria{" "}
-                <span className="text-lime-400">
-                    {country ? `en ${country.name}` : "en venta y alquiler"}
-                </span>
             </h1>
 
-            <p className="mt-3 max-w-2xl text-pretty text-sm text-white/75 sm:text-base">
+            <p className="max-w-2xl text-pretty text-sm text-teal-900/65">
                 {country
-                    ? `Tractores, cosechadoras, excavadoras, camiones y más, publicados por vendedores de ${country.name}.`
-                    : `Tractores, cosechadoras, excavadoras, camiones y más, publicados por vendedores de ${COUNTRIES_SENTENCE}.`}
+                    ? `Publicaciones de vendedores de ${country.name}.`
+                    : `Publicaciones de vendedores de ${COUNTRIES_SENTENCE}.`}
             </p>
         </header>
     )

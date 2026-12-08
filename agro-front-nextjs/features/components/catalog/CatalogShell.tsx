@@ -12,6 +12,7 @@ type Props = {
 export function CatalogShell({ country, searchParams }: Props) {
     return (
         <div className="flex flex-col gap-6 mb-10">
+            
             <CatalogHeader country={country} />
 
             <Suspense fallback={<div className="h-40 animate-pulse rounded-sm bg-muted" />}>
