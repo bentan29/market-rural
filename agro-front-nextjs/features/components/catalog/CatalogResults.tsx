@@ -92,7 +92,7 @@ export async function CatalogResults({ scope, basePath, countLabel = "", searchP
     return (
       <div className="mx-auto w-full pb-8 ">
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <p className="text-sm text-muted-foreground">
             {total} {total === 1 ? "máquina" : "máquinas"}
             {countLabel}
