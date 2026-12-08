@@ -7,8 +7,9 @@ import { SITE_URL } from "@/features/constants/site/url";
 
 type Props = {
     path: string;
-    storyPath: string;
     text: string;
+    /** URL de la foto a compartir en Instagram (JPG o PNG) */
+    imageUrl?: string;
     label?: string;
     className?: string;
     variant?: "light" | "dark";
@@ -56,8 +57,8 @@ function FacebookIcon() {
 
 export function ShareButton({
     path,
-    storyPath,
     text,
+    imageUrl,
     label = "Compartir",
     className,
     variant = "light",
@@ -66,24 +67,25 @@ export function ShareButton({
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
-    const cache = useRef<{ path: string; file: File } | null>(null);
+    const cache = useRef<{ src: string; file: File } | null>(null);
 
     const url = `${SITE_URL}${path}`;
     const links = buildShareLinks(url, text);
 
-    async function loadFile(): Promise<File> {
-        if (cache.current?.path === storyPath) return cache.current.file;
-        const res = await fetch(storyPath);
+    async function loadFile(src: string): Promise<File> {
+        if (cache.current?.src === src) return cache.current.file;
+        const res = await fetch(src);
         if (!res.ok) throw new Error(`image ${res.status}`);
         const blob = await res.blob();
-        const file = new File([blob], "corbench.png", { type: blob.type || "image/png" });
-        cache.current = { path: storyPath, file };
+        const type = blob.type || "image/jpeg";
+        const file = new File([blob], `corbench.${type.includes("png") ? "png" : "jpg"}`, { type });
+        cache.current = { src, file };
         return file;
     }
 
-    // Al abrir el menú ya se va generando la imagen, así el toque en Instagram es inmediato
+    // Al abrir el menú ya se va bajando la foto, así el toque en Instagram es inmediato
     useEffect(() => {
-        if (open) loadFile().catch(() => { });
+        if (open && imageUrl) loadFile(imageUrl).catch(() => { });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
@@ -101,40 +103,50 @@ export function ShareButton({
         };
     }, [open]);
 
-    async function downloadAndCopy(file: File) {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(file);
-        a.download = "corbench.png";
-        a.click();
-        URL.revokeObjectURL(a.href);
-        await navigator.clipboard.writeText(url).catch(() => { });
-        toast.add({
-            type: "success",
-            description: "Imagen descargada y enlace copiado. Subila a Instagram y pegá el enlace.",
-        });
-    }
-
     async function shareInstagram() {
         setBusy(true);
         try {
-            const file = await loadFile();
+            // El enlace queda copiado: se pega en el sticker de enlace o en la descripción
+            await navigator.clipboard.writeText(url).catch(() => { });
+
+            if (!imageUrl) {
+                toast.add({ type: "success", description: "Enlace copiado. Pegalo en Instagram." });
+                setOpen(false);
+                return;
+            }
+
+            const file = await loadFile(imageUrl);
 
             if (navigator.canShare?.({ files: [file] })) {
                 try {
                     await navigator.share({ files: [file] });
+                    toast.add({
+                        type: "success",
+                        description: "Enlace copiado. Pegalo en el sticker de enlace de tu historia.",
+                    });
                     setOpen(false);
                     return;
                 } catch (e) {
-                    // El usuario cerró el menú: no hacemos nada más
                     if ((e as Error)?.name === "AbortError") return;
-                    // Cualquier otro rechazo: seguimos con la descarga
                 }
             }
 
-            await downloadAndCopy(file);
+            // Escritorio (o menú nativo no disponible): descargar la foto
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(file);
+            a.download = file.name;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            toast.add({
+                type: "success",
+                description: "Foto descargada y enlace copiado. Subila a Instagram y pegá el enlace.",
+            });
             setOpen(false);
         } catch {
-            toast.add({ type: "error", description: "No se pudo preparar la imagen" });
+            toast.add({
+                type: "success",
+                description: "Enlace copiado. Pegalo en Instagram.",
+            });
         } finally {
             setBusy(false);
         }
@@ -164,9 +176,8 @@ export function ShareButton({
 
             {open && (
                 <div
-                    className={`absolute z-50 mt-2 w-56 rounded-xl border border-teal-950/10 bg-white p-1.5 shadow-lg ${
-                        align === "left" ? "left-0" : "right-0"
-                    }`}
+                    className={`absolute z-50 mt-2 w-56 rounded-xl border border-teal-950/10 bg-white p-1.5 shadow-lg ${align === "left" ? "left-0" : "right-0"
+                        }`}
                 >
                     <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={item}>
                         <WhatsAppIcon />
@@ -174,7 +185,7 @@ export function ShareButton({
                     </a>
                     <button type="button" onClick={shareInstagram} disabled={busy} className={item}>
                         <InstagramIcon />
-                        {busy ? "Generando imagen…" : "Instagram"}
+                        {busy ? "Preparando…" : "Instagram"}
                     </button>
                     <a href={links.facebook} target="_blank" rel="noopener noreferrer" className={item}>
                         <FacebookIcon />

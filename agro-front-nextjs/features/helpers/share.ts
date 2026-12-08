@@ -1,15 +1,8 @@
 export function buildShareLinks(url: string, text: string) {
     return {
-        whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+        whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text}\n\n${url}`)}`,
         facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
     };
-}
-
-/** Recorta una imagen de Cloudinary a JPG (Satori no lee webp/avif). */
-export function cloudinaryJpg(url: string, w: number, h: number) {
-    return url.includes("/upload/")
-        ? url.replace("/upload/", `/upload/c_fill,g_auto,w_${w},h_${h},f_jpg,q_auto/`)
-        : url;
 }
 
 /** URL de Cloudinary a partir de un publicId, recortada y en JPG. */

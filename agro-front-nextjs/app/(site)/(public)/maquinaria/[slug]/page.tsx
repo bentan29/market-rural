@@ -22,6 +22,7 @@ import { SITE_URL } from "@/features/constants/site/url"
 import { cloudinaryUrl } from "@/lib/cloudinary"
 import { formatPrice, PRICE_CURRENCY } from "@/features/helpers/format-price"
 import { ShareButton } from "@/features/components/global/share/ShareButton"
+import { cloudinaryFromPublicId } from "@/features/helpers/share"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -271,8 +272,12 @@ async function ListingDetail({ params }: Props) {
 
                         <ShareButton
                             path={`/maquinaria/${listing.slug}`}
-                            storyPath={`/compartir/historia/${listing.slug}`}
-                            text={`${listing.title} · ${price} en Corbench`}
+                            imageUrl={
+                                listing.images[0]
+                                    ? cloudinaryFromPublicId(listing.images[0].publicId, 1080, 1350)
+                                    : undefined
+                            }
+                            text={`*${listing.title}*\n${price}${listing.location ? ` · ${listing.location}` : ""}\nMirala en Corbench:`}
                             className="w-full"
                         />
                     </div>

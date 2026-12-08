@@ -95,7 +95,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
 
             <ShareButton
               path={`/agente/${seller.slug}`}
-              storyPath={`/compartir/vendedor/${seller.slug}`}
+              imageUrl={seller.avatarUrl ?? undefined}
               text={`${seller.displayName} en Corbench`}
               variant="dark"
               align="left"
