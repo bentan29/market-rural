@@ -499,6 +499,7 @@ export class ListingsService {
         if (q) {
             filters.push({
                 OR: [
+                    { machineType: { contains: q, mode: 'insensitive' } },
                     { title: { contains: q, mode: 'insensitive' } },
                     { description: { contains: q, mode: 'insensitive' } },
                 ],
