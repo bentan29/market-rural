@@ -3,6 +3,7 @@ import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
 
 import type { PublicSeller } from "@/lib/types/seller.type"
 import { telUrl, whatsappUrl } from "@/features/helpers/contact-phone"
+import { ShareButton } from "../global/share/ShareButton"
 
 const initials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "?"
@@ -91,6 +92,14 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
                 Sitio web
               </a>
             )}
+
+            <ShareButton
+              path={`/agente/${seller.slug}`}
+              storyPath={`/compartir/vendedor/${seller.slug}`}
+              text={`${seller.displayName} en Corbench`}
+              variant="dark"
+              align="left"
+            />
           </div>
         </div>
       </div>

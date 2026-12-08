@@ -21,6 +21,7 @@ import { createMetadata } from "@/features/constants/site/seo"
 import { SITE_URL } from "@/features/constants/site/url"
 import { cloudinaryUrl } from "@/lib/cloudinary"
 import { formatPrice, PRICE_CURRENCY } from "@/features/helpers/format-price"
+import { ShareButton } from "@/features/components/global/share/ShareButton"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -267,6 +268,13 @@ async function ListingDetail({ params }: Props) {
                                 )}
                             </div>
                         )}
+
+                        <ShareButton
+                            path={`/maquinaria/${listing.slug}`}
+                            storyPath={`/compartir/historia/${listing.slug}`}
+                            text={`${listing.title} · ${price} en Corbench`}
+                            className="w-full"
+                        />
                     </div>
 
                     <ContactForm
