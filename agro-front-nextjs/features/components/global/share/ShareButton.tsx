@@ -8,7 +8,7 @@ import { SITE_URL } from "@/features/constants/site/url";
 type Props = {
     path: string;
     text: string;
-    /** URL de la foto a compartir en Instagram (JPG o PNG) */
+    /** URL de la foto para la historia de Instagram (JPG o PNG) */
     imageUrl?: string;
     label?: string;
     className?: string;
@@ -71,6 +71,7 @@ export function ShareButton({
 
     const url = `${SITE_URL}${path}`;
     const links = buildShareLinks(url, text);
+    const title = text.split("\n")[0]?.replace(/\*/g, "") || "Corbench";
 
     async function loadFile(src: string): Promise<File> {
         if (cache.current?.src === src) return cache.current.file;
@@ -83,7 +84,7 @@ export function ShareButton({
         return file;
     }
 
-    // Al abrir el menú ya se va bajando la foto, así el toque en Instagram es inmediato
+    // Al abrir el menú ya se va bajando la foto de la historia
     useEffect(() => {
         if (open && imageUrl) loadFile(imageUrl).catch(() => { });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,18 +104,36 @@ export function ShareButton({
         };
     }, [open]);
 
-    async function shareInstagram() {
-        setBusy(true);
-        try {
-            // El enlace queda copiado: se pega en el sticker de enlace o en la descripción
-            await navigator.clipboard.writeText(url).catch(() => { });
+    async function copyLink() {
+        await navigator.clipboard.writeText(url).catch(() => { });
+    }
 
-            if (!imageUrl) {
-                toast.add({ type: "success", description: "Enlace copiado. Pegalo en Instagram." });
+    // Instagram: se comparte el ENLACE (mensaje directo), igual que cualquier botón de compartir
+    async function shareInstagram() {
+        if (typeof navigator.share === "function") {
+            try {
+                await navigator.share({ title, text, url });
                 setOpen(false);
                 return;
+            } catch (e) {
+                if ((e as Error)?.name === "AbortError") return;
             }
+        }
+        // Escritorio: Instagram no tiene enlace web para compartir
+        await copyLink();
+        toast.add({
+            type: "success",
+            description: "Enlace copiado. Pegalo en un mensaje de Instagram.",
+        });
+        setOpen(false);
+    }
 
+    // Historia: foto + enlace copiado para el sticker de enlace
+    async function shareStory() {
+        if (!imageUrl) return;
+        setBusy(true);
+        try {
+            await copyLink();
             const file = await loadFile(imageUrl);
 
             if (navigator.canShare?.({ files: [file] })) {
@@ -131,7 +150,6 @@ export function ShareButton({
                 }
             }
 
-            // Escritorio (o menú nativo no disponible): descargar la foto
             const a = document.createElement("a");
             a.href = URL.createObjectURL(file);
             a.download = file.name;
@@ -139,14 +157,11 @@ export function ShareButton({
             URL.revokeObjectURL(a.href);
             toast.add({
                 type: "success",
-                description: "Foto descargada y enlace copiado. Subila a Instagram y pegá el enlace.",
+                description: "Foto descargada y enlace copiado. Subila a tu historia y pegá el enlace.",
             });
             setOpen(false);
         } catch {
-            toast.add({
-                type: "success",
-                description: "Enlace copiado. Pegalo en Instagram.",
-            });
+            toast.add({ type: "error", description: "No se pudo preparar la foto. Enlace copiado." });
         } finally {
             setBusy(false);
         }
@@ -176,21 +191,26 @@ export function ShareButton({
 
             {open && (
                 <div
-                    className={`absolute z-50 mt-2 w-56 rounded-xl border border-teal-950/10 bg-white p-1.5 shadow-lg ${align === "left" ? "left-0" : "right-0"
-                        }`}
+                    className={`absolute z-50 mt-2 w-60 rounded-xl border border-teal-950/10 bg-white p-1.5 shadow-lg ${align === "left" ? "left-0" : "right-0"}`}
                 >
                     <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={item}>
                         <WhatsAppIcon />
                         WhatsApp
                     </a>
-                    <button type="button" onClick={shareInstagram} disabled={busy} className={item}>
+                    <button type="button" onClick={shareInstagram} className={item}>
                         <InstagramIcon />
-                        {busy ? "Preparando…" : "Instagram"}
+                        Instagram
                     </button>
                     <a href={links.facebook} target="_blank" rel="noopener noreferrer" className={item}>
                         <FacebookIcon />
                         Facebook
                     </a>
+                    {imageUrl && (
+                        <button type="button" onClick={shareStory} disabled={busy} className={item}>
+                            <InstagramIcon />
+                            {busy ? "Preparando…" : "Foto para historia"}
+                        </button>
+                    )}
                 </div>
             )}
         </div>

@@ -222,6 +222,17 @@ async function ListingDetail({ params }: Props) {
                 <aside className="space-y-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:self-start">
 
                     <div className="space-y-4 rounded-sm border border-stone-200 bg-white p-5">
+                        <ShareButton
+                            path={`/maquinaria/${listing.slug}`}
+                            imageUrl={
+                                listing.images[0]
+                                    ? cloudinaryFromPublicId(listing.images[0].publicId, 1080, 1350)
+                                    : undefined
+                            }
+                            text={`*${listing.title}*\n${price}${listing.location ? ` · ${listing.location}` : ""}\nMirala en Corbench:`}
+                            className="w-full"
+                        />
+
                         <div>
                             <p className="text-[10px] uppercase tracking-wide text-stone-500">
                                 {listing.operation === "RENT" ? "Alquiler" : "Precio"}
@@ -270,16 +281,6 @@ async function ListingDetail({ params }: Props) {
                             </div>
                         )}
 
-                        <ShareButton
-                            path={`/maquinaria/${listing.slug}`}
-                            imageUrl={
-                                listing.images[0]
-                                    ? cloudinaryFromPublicId(listing.images[0].publicId, 1080, 1350)
-                                    : undefined
-                            }
-                            text={`*${listing.title}*\n${price}${listing.location ? ` · ${listing.location}` : ""}\nMirala en Corbench:`}
-                            className="w-full"
-                        />
                     </div>
 
                     <ContactForm
