@@ -11,6 +11,7 @@ import { VerifyEmailDto } from './email-verification/dto/verify-email.dto';
 import { ResetPasswordDto } from './password-reset/dto/reset-password.dto';
 import { ForgotPasswordDto } from './password-reset/dto/forgot-password.dto';
 import { ChangePasswordDto } from '../user/dto/change-password.dto';
+import { GoogleLoginDto } from './dto/google-login.dto';
 
 const baseCookie = {
   httpOnly: true,
@@ -63,19 +64,28 @@ export class AuthController {
       ipAddress: req.ip, // ipAddress: desde dónde se conecta.
     });
 
-    //* -- Guardamos en las cookies
-    //- AccesToken
-    res.cookie(ACCESS_COOKIE_NAME, accessToken, {
-      ...accessCookieOptions,
-      maxAge: JWT_ACCESS_EXPIRATION_MS,
-    });
-    //- RefreshToken
-    res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
-      ...refreshCookieOptions,
-      maxAge: REFRESH_TOKEN_SEVEN_DAYS_MS
-    });
+    this.setAuthCookies(res, accessToken, refreshToken)
 
     return result;  // solo { user }
+  }
+
+
+  //? --- Login / registro con Google (el front manda el "credential" que devuelve Google)
+  @Post('google')
+  @HttpCode(200)
+  async google(
+    @Body() dto: GoogleLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { refreshToken, accessToken, ...result } = await this.authService.loginWithGoogle(dto.credential, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+
+    this.setAuthCookies(res, accessToken, refreshToken)
+
+    return result; // solo { user }
   }
 
 
@@ -91,19 +101,9 @@ export class AuthController {
       req.cookies?.[REFRESH_COOKIE_NAME],
     );
 
-    //- Cada res.cookie(...) agrega un header Set-Cookie a la respuesta HTTP.
+    //- Guardamos en las cookies
+    this.setAuthCookies(res, accessToken, refreshToken)
 
-    //* -- Guardamos en las cookies
-    //- AccesToken
-    res.cookie(ACCESS_COOKIE_NAME, accessToken, {
-      ...accessCookieOptions,
-      maxAge: JWT_ACCESS_EXPIRATION_MS,
-    });
-    //- RefreshToken
-    res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
-      ...refreshCookieOptions,
-      maxAge: REFRESH_TOKEN_SEVEN_DAYS_MS
-    });
   }
 
 
@@ -190,6 +190,19 @@ export class AuthController {
 
 
 
+  //*- Cada res.cookie(...) agrega un header Set-Cookie a la respuesta HTTP
+  private setAuthCookies(res: Response, accessToken: string, refreshToken: string) {
+    res.cookie(ACCESS_COOKIE_NAME, accessToken, {
+      ...accessCookieOptions,
+      maxAge: JWT_ACCESS_EXPIRATION_MS,
+    });
+    res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+      ...refreshCookieOptions,
+      maxAge: REFRESH_TOKEN_SEVEN_DAYS_MS,
+    });
+  }
+
+  //*- Borramos cookies
   private clearAuthCookies(res: Response) {
     res.clearCookie(ACCESS_COOKIE_NAME, accessCookieOptions);
     res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions);

@@ -21,6 +21,7 @@ import { JWT_ACCESS_EXPIRATION_SECONDS } from 'src/common/constants';
   ],
 
   providers: [TokensService],
+  
   exports: [TokensService,], // ← sin esto AuthModule no puede inyectarlo
 
 })

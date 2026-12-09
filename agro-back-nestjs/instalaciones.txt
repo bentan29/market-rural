@@ -74,3 +74,8 @@
         sin que un usuario tenga que hacer una petición HTTP.
     
     pnpm add @nestjs/schedule
+
+
+==== OAuth
+
+    pnpm add google-auth-library

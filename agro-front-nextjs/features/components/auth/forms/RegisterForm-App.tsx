@@ -17,6 +17,7 @@ import { registerUserAction } from "@/features/actions/auth/register.action"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
+import { GoogleButton } from "../googleAuth/GoogleButton"
 
 
 
@@ -241,6 +242,22 @@ export const RegisterFormApp = () => {
                         {isPending ? "Creando cuenta..." : "Crear cuenta"}
                     </Button>
 
+                    <div className="flex items-center gap-3 text-xs text-white/50">
+                        <span className="h-px flex-1 bg-white/15" />
+                        o
+                        <span className="h-px flex-1 bg-white/15" />
+                    </div>
+
+                    <GoogleButton />
+
+                    <p className="text-center text-xs text-white/60">
+                        Al continuar con Google aceptás los{" "}
+                        <Link href="/terminos" className="text-lime-400 underline underline-offset-4 hover:text-lime-300">
+                            términos y condiciones
+                        </Link>
+                        .
+                    </p>
+                    
                 </FieldGroup>
             </form>
 

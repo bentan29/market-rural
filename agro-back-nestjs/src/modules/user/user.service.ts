@@ -3,10 +3,17 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/prisma/prisma.module';
 import * as bcrypt from 'bcrypt'
-import { Prisma } from '@prisma/client';
+import { Prisma, User } from '@prisma/client';
 import { ChangePasswordDto } from './dto/change-password.dto';
 
 const SALT_ROUNDS = 10; //- rondas de bcrypt
+
+//- Lo que usamos del token de Google ya verificado
+export type GoogleProfile = {
+    sub: string
+    email: string
+    name?: string
+}
 
 @Injectable()
 export class UserService {
@@ -16,7 +23,7 @@ export class UserService {
     ) { }
 
 
-    //? --- Registramos usuario
+    //? --- Registramos usuario cuenta comun
     async registerUser(registerUserDto: RegisterUserDto) {
 
         //- hasheamos la contraseña
@@ -44,6 +51,7 @@ export class UserService {
     }
 
 
+    //? --- Buscamos por el mail
     async findUserByEmail(email: string) {
         return this.prismaClient.user.findUnique({ where: { email } });
     }
@@ -90,6 +98,53 @@ export class UserService {
             where: { id: userId },
             data: { password: hashedPassword },
         })
+    }
+
+
+    //? --- Google: buscar por el ID de la cuenta de Google
+    findByGoogleId(googleId: string) {
+        return this.prismaClient.user.findUnique({ where: { googleId } });
+    }
+
+
+    //? --- Google: crear una cuenta nueva (sin contraseña, email ya verificado por Google)
+    async createFromGoogle(profile: GoogleProfile): Promise<User> {
+        try {
+            return await this.prismaClient.user.create({
+                data: {
+                    fullName: profile.name ?? null,
+                    email: profile.email,
+                    googleId: profile.sub,
+                    emailVerifiedAt: new Date(),
+                },
+            });
+        } catch (error) {
+            //- Dos pedidos a la vez con el mismo email: nos quedamos con el que ganó
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002'
+            ) {
+                const existing = await this.findUserByEmail(profile.email)
+                if (existing) return existing
+            }
+            throw error;
+        }
+    }
+
+    
+    //? --- Google: vincular Google a una cuenta que ya existía con ese email
+    //- clearPassword: si la cuenta nunca verificó su email, alguien pudo registrarla con un email ajeno;
+    //  se borra esa contraseña para que no pueda seguir entrando
+    linkGoogle(user: User, profile: GoogleProfile, clearPassword: boolean) {
+        return this.prismaClient.user.update({
+            where: { id: user.id },
+            data: {
+                googleId: profile.sub,
+                emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+                fullName: user.fullName ?? profile.name ?? null,
+                ...(clearPassword && { password: null }),
+            },
+        });
     }
 
 }

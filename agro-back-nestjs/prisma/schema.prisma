@@ -36,7 +36,6 @@ enum MachineCondition {
   USED
 }
 
-
 enum ListingStatus {
   DRAFT // Borrador: todavía no está publicada
   PUBLISHED // Publicada y visible en el marketplace
@@ -75,6 +74,9 @@ model User {
   fullName String?
   email    String  @unique
   password String?
+
+  //- ID de la cuenta de Google ("sub"). null = nunca entró con Google
+  googleId String? @unique
 
   //- null = el email todavía no se verificó
   emailVerifiedAt DateTime?
@@ -189,10 +191,10 @@ model Inquiry {
   user   User?   @relation(fields: [userId], references: [id])
   userId String?
 
-  name    String
-  email   String
-  whatsapp   String?
-  message String  @db.Text
+  name     String
+  email    String
+  whatsapp String?
+  message  String  @db.Text
 
   readAt DateTime? // para la bandeja del vendedor
 

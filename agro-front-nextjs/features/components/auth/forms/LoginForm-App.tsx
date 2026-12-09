@@ -17,6 +17,7 @@ import { loginUserAction } from "@/features/actions/auth/login.action"
 import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/features/providers/AuthProvider"
 import Image from "next/image"
+import { GoogleButton } from "../googleAuth/GoogleButton"
 
 type Props = {
     /** Ruta a la que volver después de ingresar (la agrega proxy.ts como ?next=) */
@@ -171,6 +172,14 @@ export const LoginFormApp = ({ next }: Props) => {
                         {isPending && <HugeiconsIcon icon={LoaderIcon} className="mr-2 size-4 animate-spin" />}
                         {isPending ? "Ingresando..." : "Iniciar sesión"}
                     </Button>
+
+                    <div className="flex items-center gap-3 text-xs text-white/50">
+                        <span className="h-px flex-1 bg-white/15" />
+                        o
+                        <span className="h-px flex-1 bg-white/15" />
+                    </div>
+
+                    <GoogleButton next={next} />
 
                 </FieldGroup>
             </form>

@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UserService } from '../user/user.service';
+import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { UserService, type GoogleProfile } from '../user/user.service';
 import { RegisterUserDto } from '../user/dto';
 import { SALT_ROUNDS } from 'src/common/constants';
 import * as bcrypt from 'bcrypt';
+import { OAuth2Client } from 'google-auth-library';
 import { TokensService } from '../tokens/tokens.service';
 import { SessionService } from '../session/session.service';
 import { LoginUserDto } from './dto/login-user.dto';
@@ -11,6 +12,8 @@ import { PasswordResetService } from './password-reset/password-reset.service';
 import { User } from '@prisma/client';
 import { ChangePasswordDto } from '../user/dto/change-password.dto';
 
+type SessionMeta = { userAgent?: string; ipAddress?: string }
+
 
 @Injectable()
 export class AuthService {
@@ -18,13 +21,15 @@ export class AuthService {
     //- Hash falso para que login tarde lo mismo exista o no el email (anti-enumeración)
     private readonly dummyHash = bcrypt.hashSync('dummy-password', SALT_ROUNDS);
 
+    private readonly googleClient = new OAuth2Client();
+
     constructor(
         private readonly usersService: UserService,
         private readonly sessionsService: SessionService,
         private readonly tokensService: TokensService,
         private readonly emailVerification: EmailVerificationService,
         private readonly passwordReset: PasswordResetService,
-    ) {}
+    ) { }
 
 
     //? --- Registro de usuario
@@ -39,8 +44,20 @@ export class AuthService {
     }
 
 
+    //? --- Forma del usuario que viaja al front
+    private toSessionUser(user: User) {
+        return {
+            id: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+            emailVerified: !!user.emailVerifiedAt,
+        }
+    }
+
+
     //? --- Login
-    async login(loginDto: LoginUserDto, meta: {userAgent?: string; ipAddress?: string}) {
+    async login(loginDto: LoginUserDto, meta: SessionMeta) {
 
         const email = loginDto.email;
         const user = await this.usersService.findUserByEmail(email);
@@ -51,37 +68,88 @@ export class AuthService {
             throw new UnauthorizedException('Credenciales inválidas');
         }
 
-        //*- Refresh_token
-        const { refreshToken, hash } = this.tokensService.generateRefreshToken();
-     
-        //- Creamos la Session en DB
-        const session = await this.sessionsService.create({
-            userId: user.id,
-            tokenHash: hash,
-            userAgent: meta.userAgent, // userAgent: un texto que manda el navegador y dice quién es, por ejemplo Mozilla/5.0 (iPhone; ...) Safari/....
-            ipAddress: meta.ipAddress, // ipAddress: desde dónde se conecta.
-        });   
-
-        //*- Access_token
-        const accessToken = this.tokensService.signJwtToken({ id: user.id, role: user.role, sid: session.id })
+        //- La session y los tokens los maneja SessionService
+        const { accessToken, refreshToken } = await this.sessionsService.start(user, meta)
 
         return {
             accessToken,
             refreshToken, //- RefreshToken
-            user: { 
-                id: user.id, 
-                fullName: user.fullName,
-                email: user.email, 
-                role: user.role,
-                emailVerified: !!user.emailVerifiedAt,
-            },
+            user: this.toSessionUser(user),
+        };
+    }
+
+
+    //? --- Verifica el token que manda Google y devuelve los datos del perfil
+    //- BadRequest (no 401): el front trata cualquier 401 como "sesión vencida" y intenta renovarla
+    private async verifyGoogleCredential(credential: string): Promise<GoogleProfile> {
+        const clientId = process.env.GOOGLE_CLIENT_ID
+        //- Sin audience, la librería no comprobaría para quién es el token: nunca seguir sin ella
+        if (!clientId) throw new InternalServerErrorException('Google no está configurado')
+
+        try {
+            const ticket = await this.googleClient.verifyIdToken({ idToken: credential, audience: clientId })
+            const payload = ticket.getPayload()
+
+            if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+                throw new Error('Perfil de Google incompleto')
+            }
+
+            return {
+                sub: payload.sub,
+                email: payload.email.toLowerCase(),
+                name: payload.name,
+            }
+        } catch {
+            throw new BadRequestException('No se pudo verificar tu cuenta de Google')
+        }
+    }
+
+
+    //? --- Login / registro con Google
+    async loginWithGoogle(credential: string, meta: SessionMeta) {
+        const profile = await this.verifyGoogleCredential(credential)
+
+        //- 1) ¿Ya entró antes con esta cuenta de Google?
+        let user = await this.usersService.findByGoogleId(profile.sub)
+
+        if (!user) {
+            const existing = await this.usersService.findUserByEmail(profile.email)
+
+            if (existing) {
+                //- Cuenta desactivada: se rechaza antes de tocar nada
+                if (!existing.isActive) throw new ForbiddenException('Esta cuenta está desactivada')
+
+                //- 2) Hay una cuenta con ese email: la vinculamos
+                if (existing.googleId && existing.googleId !== profile.sub) {
+                    throw new BadRequestException('No se pudo verificar tu cuenta de Google')
+                }
+
+                const wasUnverified = !existing.emailVerifiedAt
+                user = await this.usersService.linkGoogle(existing, profile, wasUnverified)
+
+                //- Si no estaba verificada, se cierran las sesiones que pudiera tener quien la creó
+                if (wasUnverified) await this.sessionsService.revokeAll(existing.id)
+            } else {
+                //- 3) No existe: se crea
+                user = await this.usersService.createFromGoogle(profile)
+            }
+        }
+
+        if (!user.isActive) throw new ForbiddenException('Esta cuenta está desactivada')
+
+        const { accessToken, refreshToken } = await this.sessionsService.start(user, meta)
+
+        return {
+            accessToken,
+            refreshToken,
+            user: this.toSessionUser(user),
         };
     }
 
 
     //? --- Refresh (rotación en cada uso) , refrescamos ambos tokens
     async refresh(refreshToken?: string) {
-        if(!refreshToken) throw new UnauthorizedException('Sesión expirada o inválida');
+        if (!refreshToken) throw new UnauthorizedException('Sesión expirada o inválida');
 
         //- Creamos un hash con el refreshToken que nos llega, para compararlo con el que tenemos guardado
         const oldHash = this.tokensService.hashToken(refreshToken)
@@ -160,7 +228,7 @@ export class AuthService {
         return this.passwordReset.reset(token, password)
     }
 
-      //? --- Cambiar contraseña estando logueado: cierra TODAS las sesiones
+    //? --- Cambiar contraseña estando logueado: cierra TODAS las sesiones
     async changePassword(userId: string, dto: ChangePasswordDto) {
         await this.usersService.changePassword(userId, dto)
         await this.sessionsService.revokeAll(userId)
