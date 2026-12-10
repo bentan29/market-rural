@@ -1,12 +1,11 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatPrice } from "@/features/helpers/format-price"
-import { cloudinaryUrl } from "@/lib/cloudinary"
 import { cn } from "@/lib/utils"
 import { AdminListingStatus, AdminListingRow, LISTING_STATUS_LABEL } from "@/lib/interfaces/admin/admin-listing.interface"
+import { ListingThumb } from "../../dashboard/listings/table/ListingThumb"
 
 export const STATUS_BADGE: Record<AdminListingStatus, string> = {
     PUBLISHED: "border-0 bg-emerald-600 text-white",
@@ -37,17 +36,7 @@ export function AdminListingsTable({ listings }: { listings: AdminListingRow[] }
                     {listings.map((listing) => (
                         <TableRow key={listing.id}>
                             <TableCell>
-                                {listing.coverImageId ? (
-                                    <Image
-                                        src={cloudinaryUrl(listing.coverImageId)}
-                                        alt=""
-                                        width={48}
-                                        height={48}
-                                        className="size-12 rounded-sm object-cover"
-                                    />
-                                ) : (
-                                    <div className="size-12 rounded-sm bg-muted" />
-                                )}
+                                <ListingThumb publicId={listing.coverImageId} className="size-16" />
                             </TableCell>
 
                             <TableCell className="max-w-72">
