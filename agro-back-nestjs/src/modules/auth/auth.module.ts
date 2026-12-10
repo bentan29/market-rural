@@ -38,6 +38,7 @@ import { PasswordResetProcessor } from './password-reset/password-reset.processo
   ],
 
   controllers: [AuthController],
+
   providers: [
     AuthService,
     JwtStrategy,
@@ -49,6 +50,7 @@ import { PasswordResetProcessor } from './password-reset/password-reset.processo
     PasswordResetService,
     PasswordResetProcessor,
   ],
-  exports: [PassportModule, JwtStrategy]
+
+  exports: [PassportModule, JwtStrategy, EmailVerificationService]
 })
 export class AuthModule { }

@@ -15,6 +15,7 @@ import { envs } from './core/config';
 import { MailModule } from './modules/mail/mail.module';
 import { InquiryModule } from './modules/inquiry/inquiry.module';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
     SeedModule,
     SubscriptionModule,
     FavoritesModule,
+    AdminModule,
 
     //? BullMQ
     BullModule.forRoot({
@@ -45,7 +47,9 @@ import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
 
     InquiryModule,
 
-    CloudinaryModule
+    CloudinaryModule,
+
+    AdminModule
   ],
 })
 export class AppModule { }

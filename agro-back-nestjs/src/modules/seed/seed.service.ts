@@ -114,30 +114,67 @@ const LISTINGS_PER_SELLER = 100
 export class SeedService {
     constructor(
         private readonly prismaClient: PrismaService,
-    ) {}
+    ) { }
 
     async runSeed() {
-        await this.seedPlans();
+        // await this.seedPlans();
         // await this.seedSellersAndListings();
+        const admin = await this.seedAdmin();
 
-        // return {
-        //     message: 'Seed completado ✅',
-        //     sellers: SELLERS.length,
-        //     listings: SELLERS.length * LISTINGS_PER_SELLER,
-        // };
+        return {
+            message: 'Seed completado ✅',
+            admin,
+            // sellers: SELLERS.length,
+            // listings: SELLERS.length * LISTINGS_PER_SELLER,
+        };
     }
 
     private async seedPlans() {
         console.log('🌱 Seeding planes...');
 
         for (const plan of SEED_PLANS) {
-            await this.prismaClient.plan.upsert({
+            await this.prismaClient.plan.update({
                 where: { name: plan.name },
-                update: plan,
-                create: plan,
+                data: plan
             });
         }
     }
+
+
+    //- Crea la cuenta de administrador SOLO si no existe. Nunca modifica una cuenta existente
+    private async seedAdmin() {
+        const email = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
+        const password = process.env.ADMIN_SEED_PASSWORD;
+
+        if (!email || !password) {
+            return 'omitido (faltan ADMIN_SEED_EMAIL y ADMIN_SEED_PASSWORD)';
+        }
+
+        const existing = await this.prismaClient.user.findUnique({
+            where: { email },
+            select: { role: true },
+        });
+
+        if (existing) {
+            return existing.role === Role.ADMIN
+                ? 'ya existía'
+                : `el email ya existe con rol ${existing.role}: promovelo a mano en la base`;
+        }
+
+        await this.prismaClient.user.create({
+            data: {
+                email,
+                fullName: 'Administrador Corbench',
+                password: await bcrypt.hash(password, 10),
+                role: Role.ADMIN,
+                isActive: true,
+                emailVerifiedAt: new Date(), // sin banner de "verificá tu email"
+            },
+        });
+
+        return 'creado';
+    }
+
 
     private async seedSellersAndListings() {
         console.log('🌱 Seeding vendedores y publicaciones...');
@@ -276,42 +313,43 @@ export class SeedService {
         console.log('✅ Vendedores y publicaciones procesados.');
     }
 
+
     private async seedSellerSubscription(sellerId: string) {
-    // Buscar el plan con mayor cantidad de publicaciones permitidas
-    const plan = await this.prismaClient.plan.findFirst({
-        where: {
-            isActive: true,
-        },
-        orderBy: {
-            maxListings: 'desc',
-        },
-    });
+        // Buscar el plan con mayor cantidad de publicaciones permitidas
+        const plan = await this.prismaClient.plan.findFirst({
+            where: {
+                isActive: true,
+            },
+            orderBy: {
+                maxListings: 'desc',
+            },
+        });
 
-    if (!plan) {
-        throw new Error('No hay planes activos para asignar a los vendedores.');
-    }
+        if (!plan) {
+            throw new Error('No hay planes activos para asignar a los vendedores.');
+        }
 
-    await this.prismaClient.subscription.upsert({
-        where: {
-            sellerId,
-        },
-        update: {
-            planId: plan.id,
-            status: 'ACTIVE',
-            startedAt: new Date(),
-            expiresAt: null,
-            isComplimentary: true,
-            cancelledAt: null,
-        },
-        create: {
-            sellerId,
-            planId: plan.id,
-            status: 'ACTIVE',
-            isComplimentary: true,
-            startedAt: new Date(),
-            expiresAt: null,
-        },
-    });
+        await this.prismaClient.subscription.upsert({
+            where: {
+                sellerId,
+            },
+            update: {
+                planId: plan.id,
+                status: 'ACTIVE',
+                startedAt: new Date(),
+                expiresAt: null,
+                isComplimentary: true,
+                cancelledAt: null,
+            },
+            create: {
+                sellerId,
+                planId: plan.id,
+                status: 'ACTIVE',
+                isComplimentary: true,
+                startedAt: new Date(),
+                expiresAt: null,
+            },
+        });
     }
 
 
