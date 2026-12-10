@@ -154,7 +154,13 @@ export function MyListingsTable({ listings }: Props) {
               >
                 <TableCell className="max-w-80">
                   <div className="flex items-center gap-3">
-                    <ListingThumb publicId={listing.coverImageId} className="size-16" />
+
+                    {/* Imagen */}
+                    <ListingThumb
+                      publicId={listing.coverImageId}
+                      className="size-16"
+                    />
+                    
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-teal-950">{listing.title}</p>
                       <p className="truncate text-xs text-teal-900/60">

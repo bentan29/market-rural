@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { updateAdminListingAction, type AdminListingUpdate } from "@/features/actions/admin/listings/admin-listings.actions"
 import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
-import { cloudinaryUrl } from "@/lib/cloudinary"
+import { cloudinaryCardLoader } from "@/lib/cloudinary"
 import { cn } from "@/lib/utils"
 import { AdminListingDetail } from "@/lib/interfaces/admin/admin-listing.interface"
 
@@ -16,7 +16,7 @@ const field =
 const toNumber = (value: string) => (value.trim() === "" ? null : Number(value))
 
 export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
-    
+
     const [pending, startTransition] = useTransition()
     const [removed, setRemoved] = useState<string[]>([])
     const [form, setForm] = useState({
@@ -151,16 +151,17 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
                                     onClick={() => toggleImage(image.id)}
                                     aria-pressed={marked}
                                     className={cn(
-                                        "relative overflow-hidden rounded-sm border-2",
+                                        "relative h-[90px] w-[120px] overflow-hidden rounded-sm border-2 bg-stone-100",
                                         marked ? "border-destructive" : "border-transparent",
                                     )}
                                 >
                                     <Image
-                                        src={cloudinaryUrl(image.publicId)}
+                                        loader={cloudinaryCardLoader}
+                                        src={image.publicId}
                                         alt=""
-                                        width={120}
-                                        height={90}
-                                        className={cn("h-[90px] w-[120px] object-cover", marked && "opacity-40")}
+                                        fill
+                                        sizes="120px"
+                                        className={cn("object-cover", marked && "opacity-40")}
                                     />
                                     {index === 0 && !marked && (
                                         <span className="absolute left-1 top-1 rounded-sm bg-stone-900 px-1.5 text-[10px] font-semibold text-white">
