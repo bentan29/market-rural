@@ -34,7 +34,7 @@ export function AdminSidebar() {
         url === "/admin" ? pathname === url : pathname === url || pathname.startsWith(`${url}/`)
 
     return (
-        <Sidebar className="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
+        <Sidebar>
             <SidebarContent>
                 <SidebarGroup>
                     <SidebarGroupLabel>Administración</SidebarGroupLabel>

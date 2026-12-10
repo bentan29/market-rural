@@ -1,9 +1,9 @@
 import { RegisterUserDto } from './dto/register-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/prisma/prisma.module';
 import * as bcrypt from 'bcrypt'
-import { Prisma, User } from '@prisma/client';
+import { Prisma, Role, User } from '@prisma/client';
 import { ChangePasswordDto } from './dto/change-password.dto';
 
 const SALT_ROUNDS = 10; //- rondas de bcrypt
@@ -80,9 +80,18 @@ export class UserService {
     async changePassword(userId: string, dto: ChangePasswordDto) {
         const user = await this.prismaClient.user.findUnique({
             where: { id: userId },
-            select: { id: true, password: true },
+            select: { id: true, password: true, role: true },
         })
         if (!user) throw new NotFoundException('Usuario no encontrado')
+
+        //- Las cuentas de administrador se crean solo con el seed
+        if (user.role === Role.ADMIN) {
+            throw new ForbiddenException('La contraseña de un administrador no se cambia desde el sitio')
+        }
+
+        //- Cuenta de Google sin contraseña: no hay una actual que comparar
+        if (!user.password) throw new BadRequestException('Tu cuenta entra con Google y no tiene contraseña')
+
 
         //- Se exige la actual: un token robado no alcanza para cambiar la clave
         const matches = await bcrypt.compare(dto.currentPassword, user.password!)
@@ -131,7 +140,7 @@ export class UserService {
         }
     }
 
-    
+
     //? --- Google: vincular Google a una cuenta que ya existía con ese email
     //- clearPassword: si la cuenta nunca verificó su email, alguien pudo registrarla con un email ajeno;
     //  se borra esa contraseña para que no pueda seguir entrando

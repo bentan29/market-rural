@@ -1,6 +1,6 @@
 import { InjectQueue } from '@nestjs/bullmq'
 import { BadRequestException, Injectable, Logger } from '@nestjs/common'
-import { VerificationPurpose } from '@prisma/client'
+import { Role, VerificationPurpose } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { Queue } from 'bullmq'
 import { randomBytes } from 'node:crypto'
@@ -36,9 +36,13 @@ export class PasswordResetService {
 
             const user = await this.prisma.user.findUnique({
                 where: { email },
-                select: { id: true, isActive: true },
+                select: { id: true, isActive: true, role: true },
             })
             if (!user || !user.isActive) return NEUTRAL
+
+            //- Las cuentas ADMIN no recuperan contraseña por email (se crean con seed).
+            //  Misma respuesta neutra: no se revela que existe ni que es admin.
+            if (user.role === Role.ADMIN) return NEUTRAL
 
             const now = Date.now()
             const recent = await this.prisma.verificationToken.findMany({
@@ -103,11 +107,17 @@ export class PasswordResetService {
             where: { tokenHash: sha256(rawToken) },
             select: {
                 id: true, userId: true, purpose: true, expiresAt: true, usedAt: true,
-                user: { select: { isActive: true } },
+                user: { select: { isActive: true, role: true } },
             },
         })
 
-        if (!token || token.purpose !== PURPOSE || !token.user.isActive) {
+        //- Un ADMIN nunca cambia la contraseña por este camino (mismo error genérico)
+        if (
+            !token ||
+            token.purpose !== PURPOSE ||
+            !token.user.isActive ||
+            token.user.role === Role.ADMIN
+        ) {
             throw new BadRequestException({ message: 'El enlace no es válido.', code: 'TOKEN_INVALID' })
         }
         if (token.usedAt) {

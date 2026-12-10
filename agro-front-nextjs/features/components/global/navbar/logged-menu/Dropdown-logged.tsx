@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState } from "react"
@@ -10,7 +9,6 @@ import {
     Logout01Icon,
     TractorIcon,
     SendIcon,
-    UserCircleIcon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useAuth } from "@/features/providers/AuthProvider"
@@ -142,22 +140,41 @@ export const DropdownLogged = () => {
                 </div>
 
                 <DropdownMenuGroup>
-                    <DropdownMenuItem
-                        render={<Link href="/dashboard" />}
-                        className={itemClass}
-                    >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-muted transition-colors group-hover:bg-background">
-                            <HugeiconsIcon
-                                icon={DashboardSquare01Icon}
-                                size={19}
-                                className="text-muted-foreground"
-                            />
-                        </span>
+                    {user.role === "ADMIN" ? (
+                        <DropdownMenuItem
+                            render={<Link href="/admin" />}
+                            className={itemClass}
+                        >
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-muted transition-colors group-hover:bg-background">
+                                <HugeiconsIcon
+                                    icon={DashboardSquare01Icon}
+                                    size={19}
+                                    className="text-muted-foreground"
+                                />
+                            </span>
 
-                        <span className="flex-1 font-medium">
-                            Mi panel
-                        </span>
-                    </DropdownMenuItem>
+                            <span className="flex-1 font-medium">
+                                Panel de administración
+                            </span>
+                        </DropdownMenuItem>
+                    ) : (
+                        <DropdownMenuItem
+                            render={<Link href="/dashboard" />}
+                            className={itemClass}
+                        >
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-muted transition-colors group-hover:bg-background">
+                                <HugeiconsIcon
+                                    icon={DashboardSquare01Icon}
+                                    size={19}
+                                    className="text-muted-foreground"
+                                />
+                            </span>
+
+                            <span className="flex-1 font-medium">
+                                Mi panel
+                            </span>
+                        </DropdownMenuItem>
+                    )}
 
                     {user.role === "SELLER" && (
                         <DropdownMenuItem

@@ -21,7 +21,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             <SidebarInset>
                 <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-stone-100 p-4">
-                    <SidebarTrigger className="-ml-1" />
+                    <SidebarTrigger className="-ml-1 md:hidden" />
                     <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                     <Suspense fallback={null}>
                         <AppBreadcrumb />

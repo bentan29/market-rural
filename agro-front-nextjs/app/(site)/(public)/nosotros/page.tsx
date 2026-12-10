@@ -7,19 +7,26 @@ import { createMetadata } from "@/features/constants/site/seo"
 
 export const metadata: Metadata = createMetadata({
     title: "Nosotros",
-    description: `Corbench es un marketplace de maquinaria para comprar, vender y alquilar en ${COUNTRIES_SENTENCE}.`,
+    description: `Corbench es un marketplace de maquinaria y repuestos para comprar, vender y alquilar en ${COUNTRIES_SENTENCE}.`,
     path: "/nosotros",
 })
 
 //- Opcional: sumá a las personas del equipo. Mientras la lista esté vacía, la sección no se muestra
 const TEAM: readonly { name: string; role: string; bio: string }[] = []
 
+const MISSION = "Conectar a vendedores con compradores de maquinaria y repuestos, de forma simple y directa."
+
+const VISION = [
+    "Ser el marketplace de maquinaria y repuestos más grande de Latinoamérica: el lugar al que acuden productores, contratistas y empresas cuando necesitan comprar, vender o alquilar una máquina, o conseguir la pieza que les falta.",
+    "Para llegar ahí vamos a crecer país por país, sumando más vendedores y más publicaciones, y cuidando lo que hace valioso al sitio: información clara en cada aviso y cuentas verificadas, para que cada operación empiece con confianza.",
+] as const
+
 const AUDIENCES = [
     {
         title: "Para compradores",
         items: [
-            "Buscá por tipo de máquina, país, año, precio, horas de uso y potencia.",
-            "Mirá las fotos y los datos de cada máquina, y quién la publica.",
+            "Buscá maquinaria y repuestos por tipo, país, año, precio, horas de uso y potencia.",
+            "Mirá las fotos y los datos de cada publicación, y quién la publica.",
             "Consultale al vendedor desde la publicación (hace falta una cuenta con el email verificado).",
         ],
         cta: { href: "/maquinarias", label: "Ver el catálogo", primary: false },
@@ -28,7 +35,7 @@ const AUDIENCES = [
         title: "Para vendedores",
         items: [
             "Creá tu cuenta y tu perfil de vendedor.",
-            "Publicá en venta o alquiler, con fotos y todos los datos.",
+            "Publicá maquinaria o repuestos, en venta o alquiler, con fotos y todos los datos.",
             "Recibí las consultas por email y, si cargás tu número, también por WhatsApp.",
         ],
         cta: { href: "/vender", label: "Empezar a vender", primary: true },
@@ -42,7 +49,7 @@ const PRINCIPLES = [
     },
     {
         title: "Información a la vista",
-        text: "Cada publicación muestra año, horas, potencia y ubicación, para que compares antes de escribir.",
+        text: "Cada publicación muestra los datos clave y la ubicación, para que compares antes de escribir.",
     },
     {
         title: "Cuentas con email verificado",
@@ -51,9 +58,10 @@ const PRINCIPLES = [
 ] as const
 
 const TIPS = [
-    "Revisá la máquina en persona o con un técnico de confianza.",
+    "Revisá la máquina o el repuesto en persona, o con un técnico de confianza.",
+    "En los repuestos, confirmá que sean compatibles con tu modelo y si son nuevos, usados o reacondicionados.",
     "Pedí la documentación que acredite quién es el dueño.",
-    "Desconfiá de los precios muy por debajo del mercado y de quien pide pagar por adelantado sin que veas la máquina.",
+    "Desconfiá de los precios muy por debajo del mercado y de quien pide pagar por adelantado sin que veas lo que compras.",
     "Acordá por escrito las condiciones: precio, entrega y garantías.",
 ] as const
 
@@ -73,13 +81,36 @@ export default function NosotrosPage() {
                         Ponemos a la maquinaria en contacto con <span className="text-lime-400">quien la necesita.</span>
                     </h1>
                     <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">
-                        {LEGAL.brand} es un marketplace de maquinaria: quien tiene una máquina para vender o alquilar la
-                        publica, y quien la busca la encuentra y le escribe directo, en {COUNTRIES_SENTENCE}.
+                        {LEGAL.brand} es un marketplace de maquinaria y repuestos: quien tiene algo para vender o alquilar
+                        lo publica, y quien lo busca lo encuentra y le escribe directo, en {COUNTRIES_SENTENCE}.
                     </p>
                 </div>
             </header>
 
             <div className="mx-auto max-w-4xl space-y-16 px-6 py-14 md:px-8 md:py-20">
+
+                <section aria-labelledby="mision-vision">
+                    <h2 id="mision-vision" className={cn(eyebrow, "text-muted-foreground")}>
+                        <span aria-hidden className="h-px w-10 bg-lime-500" />
+                        Misión y visión
+                    </h2>
+
+                    <div className="mt-6 grid gap-8 md:grid-cols-5 md:gap-12">
+                        <div className="border-t-2 border-teal-950 pt-4 md:col-span-2">
+                            <h3 className="text-xl font-semibold text-teal-950">Misión</h3>
+                            <p className="mt-3 text-lg leading-relaxed text-foreground/85">{MISSION}</p>
+                        </div>
+
+                        <div className="border-t-2 border-lime-500 pt-4 md:col-span-3">
+                            <h3 className="text-xl font-semibold text-teal-950">Visión</h3>
+                            <div className="mt-3 space-y-4 leading-relaxed text-foreground/85">
+                                {VISION.map((paragraph) => (
+                                    <p key={paragraph}>{paragraph}</p>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <section aria-labelledby="que-hacemos">
                     <h2 id="que-hacemos" className={cn(eyebrow, "text-muted-foreground")}>
@@ -148,8 +179,8 @@ export default function NosotrosPage() {
                     </ul>
 
                     <p className="mt-6 text-sm text-white/65">
-                        {LEGAL.brand} no verifica el estado ni la titularidad de las máquinas: la responsabilidad de cada
-                        operación es de las partes. Más detalles en los{" "}
+                        {LEGAL.brand} no verifica el estado, la titularidad ni la compatibilidad de las máquinas y los
+                        repuestos: la responsabilidad de cada operación es de las partes. Más detalles en los{" "}
                         <Link href="/terminos" className="text-lime-400 underline underline-offset-4 hover:text-lime-300">
                             términos y condiciones
                         </Link>

@@ -8,7 +8,8 @@
  *
  *   1. RENOVAR la sesión en silencio cuando el access token venció.
  *   2. PROTEGER las rutas privadas (si no hay sesión, al login).
- *   3. FILTRAR el panel de admin por rol.
+ *   3. FILTRAR por rol: /admin solo para ADMIN, y el ADMIN no usa el
+ *      espacio de usuario común.
  *
  * CAMBIO: antes también evitaba que alguien logueado viera el login o el
  * registro. Eso ahora lo hace cada página (RedirectIfLoggedIn), preguntándole
@@ -64,6 +65,16 @@ const PROTECTED_ROUTES = [
 
 // Panel de administración: exige sesión Y rol ADMIN.
 const ADMIN_ROUTES = ['/admin']
+
+// Rutas de usuario común: un ADMIN no las usa, va a /admin.
+// Sus cuentas se crean solo con el seed y no cambian la contraseña desde el sitio.
+const USER_ONLY_ROUTES = [
+    '/dashboard',
+    '/mensajes',
+    '/publicaciones',
+    '/cuenta',
+    '/favoritos',
+]
 
 // ¿La ruta actual pertenece a alguna de la lista?
 // Compara por segmento completo: '/dashboard' matchea '/dashboard/x'
@@ -127,7 +138,7 @@ type RefreshResult =
     | { status: 'invalid' } // el refresh venció, fue revocado o reutilizado
     | { status: 'error' }   // Nest caído, API_URL mal configurada, etc.
 
-async function refreshSession( refreshToken: string ): Promise<RefreshResult> {
+async function refreshSession(refreshToken: string): Promise<RefreshResult> {
     try {
         const apiUrl = process.env.API_URL
 
@@ -205,7 +216,7 @@ async function refreshSession( refreshToken: string ): Promise<RefreshResult> {
 // Convierte una línea Set-Cookie en [nombre, valor]:
 //   "accessToken=abc123; Path=/; HttpOnly"  ->  ["accessToken", "abc123"]
 // Devuelve null si la línea no tiene forma de cookie.
-function parsePair( setCookie: string ): [string, string] | null {
+function parsePair(setCookie: string): [string, string] | null {
     const pair = setCookie.split(';', 1)[0] // nos quedamos con "nombre=valor"
     const separator = pair.indexOf('=')
 
@@ -294,6 +305,10 @@ export async function proxy(req: NextRequest) {
     // const isLoggedIn = hasSession || sessionPending
     const isLoggedIn = hasSession
 
+    // Rol leído del JWT, solo con sesión CONFIRMADA: con una "pendiente" no
+    // tenemos token fiable del cual leerlo.
+    const role = hasSession ? decodePayload(accessToken!)?.role : undefined
+
     // ── Helpers de respuesta ──
 
     // TODAS las respuestas pasan por acá para aplicar lo acumulado arriba.
@@ -330,20 +345,21 @@ export async function proxy(req: NextRequest) {
 
     // Admin: requiere sesión y rol ADMIN.
     // El rol se decodifica aquí solo para decidir la navegación;
-    // la autorización real debe validarse en NestJS.
+    // la autorización real se valida en NestJS (AdminGuard).
     if (matches(pathname, ADMIN_ROUTES)) {
         if (!isLoggedIn) {
             return redirectToLogin()
         }
 
-        // Solo miramos el rol con sesión CONFIRMADA: con una "pendiente" no
-        // tenemos token fiable del cual leerlo.
-        if (
-            hasSession &&
-            decodePayload(accessToken!)?.role !== 'ADMIN'
-        ) {
+        if (hasSession && role !== 'ADMIN') {
             return redirectTo('/')
         }
+    }
+
+    // Un admin no usa el espacio de usuario común: se lo manda a su panel.
+    // También cubre el login, que redirige a /dashboard por defecto.
+    if (hasSession && role === 'ADMIN' && matches(pathname, USER_ONLY_ROUTES)) {
+        return redirectTo('/admin')
     }
 
     // CAMBIO: acá estaba "login/registro con sesión: al dashboard".
