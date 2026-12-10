@@ -117,7 +117,7 @@ export class SeedService {
     ) { }
 
     async runSeed() {
-        // await this.seedPlans();
+        await this.seedPlans();
         // await this.seedSellersAndListings();
         const admin = await this.seedAdmin();
 
