@@ -23,4 +23,5 @@ export class AdminSessionsQueryDto {
     @Min(1)
     @Max(100)
     limit?: number
+    
 }
