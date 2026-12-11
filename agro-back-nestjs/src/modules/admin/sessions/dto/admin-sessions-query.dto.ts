@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer'
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
 
+//---- Sessiones de usuarios
 export class AdminSessionsQueryDto {
     @IsOptional()
     @IsString()
@@ -23,5 +24,5 @@ export class AdminSessionsQueryDto {
     @Min(1)
     @Max(100)
     limit?: number
-    
+
 }
