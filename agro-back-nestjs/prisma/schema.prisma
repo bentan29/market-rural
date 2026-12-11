@@ -146,6 +146,35 @@ model ListingImage {
   @@index([listingId, position])
 }
 
+
+model SellerLogo {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  publicId String @unique // id del archivo en Cloudinary (incluye la carpeta)
+  width    Int
+  height   Int
+
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+}
+
+model SellerBanner {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  publicId String @unique // id del archivo en Cloudinary (incluye la carpeta)
+  width    Int
+  height   Int
+
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+}
+
 // ===================== Suscripcion
 enum SubscriptionStatus {
   ACTIVE

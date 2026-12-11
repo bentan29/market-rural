@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { getFeaturedListings } from "@/features/actions/public/listings/get-featured-listings"
 import { cn } from "@/lib/utils"
 import { ListingCard } from "../../listings/ListingCard"
+import { ListingCardFeatured } from "../../listings/featured/ListingCardFeatured"
 
 //- Ajustá la ruta si tu catálogo no está en /maquinarias
 const CATALOG_HREF = "/maquinarias"
@@ -76,7 +77,7 @@ async function FeaturedItems() {
                                 key={listing.id}
                                 className="w-[82%] max-w-80 shrink-0 snap-start sm:w-auto sm:max-w-none [&>*]:h-full"
                             >
-                                <ListingCard listing={listing} />
+                                <ListingCardFeatured key={listing.id} listing={listing} />
                             </li>
                         ))}
                     </ul>

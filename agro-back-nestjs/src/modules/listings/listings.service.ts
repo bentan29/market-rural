@@ -637,5 +637,30 @@ export class ListingsService {
     }
 
 
+    //? ---- Otras publicaciones del mismo vendedor (sin la actual), en orden aleatorio
+    async findMoreFromSeller(slug: string, limit = 12) {
+        const now = new Date()
+        const take = Math.min(12, Math.max(1, limit))
+
+        //- Se piden más de las que se muestran y se mezclan: así no salen siempre las mismas
+        const items = await this.prismaClient.listing.findMany({
+            where: {
+                AND: [
+                    publicListingWhere(now),
+                    { slug: { not: slug } },
+                    { seller: { listings: { some: { slug } } } },
+                ],
+            },
+            orderBy: { updatedAt: 'desc' },
+            take: take * 2,
+            select: LISTING_CARD_SELECT,
+        })
+
+        return shuffle(items)
+            .slice(0, take)
+            .map((listing) => toListingCard(listing, now))
+    }
+
+
 }
 

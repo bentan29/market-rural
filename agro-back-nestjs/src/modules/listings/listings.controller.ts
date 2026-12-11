@@ -34,7 +34,7 @@ export class ListingsController {
   @Get('myListings')
   @UseGuards(AuthGuard(), SellerGuard)
   myListings(
-    @CurrentSeller() sellerId: string, 
+    @CurrentSeller() sellerId: string,
     @Query() dto: PrivateListingsDto
   ) {
     return this.listingsService.myListings(sellerId, dto)
@@ -83,7 +83,7 @@ export class ListingsController {
   ) {
     return this.listingsService.changeStatus(sellerId, id, dto.status)
   }
-  
+
 
 
   //* ================ RUTAS PUBLICAS ================
@@ -109,6 +109,16 @@ export class ListingsController {
   findForSitemap() {
     return this.listingsService.findForSitemap()
   }
+
+  //- Más publicaciones del mismo vendedor (para el carrusel del detalle)
+  @Get(':slug/more')
+  getMoreFromSeller(
+    @Param('slug') slug: string,
+    @Query('limit', new DefaultValuePipe(12), ParseIntPipe) limit: number,
+  ) {
+    return this.listingsService.findMoreFromSeller(slug, limit)
+  }
+
 
   //- publicacion por slug
   //- Va DESPUÉS de las rutas fijas (myListings, catalog, featured, sitemap): si no, ":slug" las capturaría

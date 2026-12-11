@@ -15,6 +15,7 @@ import { getMachineLabel } from "@/features/constants/products/type-machine.cons
 import { getListingDetails } from "@/features/actions/public/listings/get-listing-detail"
 import { telUrl, whatsappUrl } from "@/features/helpers/contact-phone"
 import { ContactForm } from "@/features/components/listing-details/ContactForm"
+import { MoreFromSeller } from "@/features/components/listing-details/MoreFromSeller"
 import { ListingGallery } from "@/features/components/listings/ListingGallery"
 import { JsonLd } from "@/features/components/seo/JsonLd"
 import { createMetadata } from "@/features/constants/site/seo"
@@ -290,6 +291,15 @@ async function ListingDetail({ params }: Props) {
                     />
                 </aside>
             </div>
+
+            {/* Más publicaciones del mismo vendedor: no aparece si no tiene otras */}
+            <Suspense fallback={null}>
+                <MoreFromSeller
+                    slug={listing.slug}
+                    sellerSlug={seller.slug}
+                    sellerName={seller.displayName}
+                />
+            </Suspense>
         </div>
     )
 }
