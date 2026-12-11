@@ -5,17 +5,27 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 import { Button } from "@/components/ui/button"
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+} from "@/components/ui/combobox"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
-  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { MACHINE_GROUPS } from "@/features/constants/products/type-machine.constant"
 import { LIST_COUNTRIES } from "@/features/constants/countries/countries"
 import {
   listingFormSchema,
-  MACHINE_ITEMS,
   type CreateListingPayload,
   type ListingFormInput,
   type ListingFormValues,
@@ -29,6 +39,18 @@ import {
 import { ImagesChange, ListingImagesField } from "@/features/components/dashboard/listings/form/ListingImagesField"
 
 const DESCRIPTION_MAX = 5000
+
+type MachineOption = { value: string; label: string }
+type MachineGroup = { value: string; items: MachineOption[] }
+
+//- Grupos para el combobox: Base UI espera { value, items } para agrupar y filtrar
+const MACHINE_COMBO_GROUPS: MachineGroup[] = MACHINE_GROUPS.map((group) => ({
+  value: group.label,
+  items: group.items.map((item) => ({ value: item.value, label: item.label })),
+}))
+
+//- Lista plana para encontrar el ítem seleccionado a partir del valor del form
+const MACHINE_FLAT_ITEMS: MachineOption[] = MACHINE_COMBO_GROUPS.flatMap((group) => group.items)
 
 //- El form no sabe de Server Actions ni de rutas: informa el resultado y listo
 export type ListingSubmitResult = { ok: true } | { ok: false; message: string }
@@ -168,43 +190,50 @@ export function ListingFormApp({
           )}
         </FormSection>
 
-        {/* Datos de la máquina */}
+        {/* Tipo de máquina */}
         <FormSection title="Datos de la máquina">
           <Controller
             name="machineType"
             control={control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="machineType">Tipo de máquina</FieldLabel>
-                <Select
-                  items={MACHINE_ITEMS}
-                  value={field.value || null}
-                  onValueChange={(value) => field.onChange(value ?? "")}
-                >
-                  <SelectTrigger
-                    id="machineType"
-                    className="w-full"
-                    aria-invalid={fieldState.invalid}
-                    onBlur={field.onBlur}
+            render={({ field, fieldState }) => {
+              const selected = MACHINE_FLAT_ITEMS.find((item) => item.value === field.value) ?? null
+
+              return (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="machineType">Tipo de máquina</FieldLabel>
+                  <Combobox
+                    items={MACHINE_COMBO_GROUPS}
+                    value={selected}
+                    onValueChange={(item) => field.onChange(item?.value ?? "")}
                   >
-                    <SelectValue placeholder="Elegí una categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MACHINE_GROUPS.map((group) => (
-                      <SelectGroup key={group.label}>
-                        <SelectLabel>{group.label}</SelectLabel>
-                        {group.items.map((item) => (
-                          <SelectItem key={item.value} value={item.value}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
+                    <ComboboxInput
+                      id="machineType"
+                      placeholder="Buscá o elegí una categoría"
+                      aria-invalid={fieldState.invalid}
+                      onBlur={field.onBlur}
+                    />
+                    <ComboboxContent>
+                      <ComboboxEmpty>No encontramos esa categoría.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(group: (typeof MACHINE_COMBO_GROUPS)[number]) => (
+                          <ComboboxGroup key={group.value} items={group.items}>
+                            <ComboboxLabel>{group.value}</ComboboxLabel>
+                            <ComboboxCollection>
+                              {(item: (typeof MACHINE_FLAT_ITEMS)[number]) => (
+                                <ComboboxItem key={item.value} value={item}>
+                                  {item.label}
+                                </ComboboxItem>
+                              )}
+                            </ComboboxCollection>
+                          </ComboboxGroup>
+                        )}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )
+            }}
           />
 
           <Controller

@@ -25,11 +25,8 @@ export async function MoreFromSeller({ slug, sellerSlug, sellerName }: Props) {
         <section aria-labelledby="mas-del-vendedor" className="mt-14 space-y-5 border-t border-stone-200 pt-8">
             <div className="flex items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                        Del mismo vendedor
-                    </p>
                     <h2 id="mas-del-vendedor" className="text-xl font-bold tracking-tight">
-                        Más de {sellerName}
+                        Otras publicaciones de {sellerName}
                     </h2>
                 </div>
 

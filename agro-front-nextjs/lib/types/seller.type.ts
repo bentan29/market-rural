@@ -7,6 +7,8 @@ export type PreviousSeller = {
     location: string
     cancelledAt: string | null
     listingsCount: number
+    logoPublicId?: string | null
+    bannerPublicId?: string | null
 }
 
 
@@ -15,10 +17,12 @@ export type PublicSeller = {
     slug: string
     avatarUrl: string | null
     about: string | null
-    whatsapp: string 
+    whatsapp: string
     website: string | null
     country: string
     location: string
     createdAt: string
     listingsCount: number
+    logoPublicId?: string | null
+    bannerPublicId?: string | null
 }
