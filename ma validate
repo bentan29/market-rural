@@ -1,0 +1,46 @@
+[33mcommit eaae7f4894087536a0aebf6dd4d7f788979d017f[m
+Author: Juan Manuel Bentancor <juanmanbe222@gmail.com>
+Date:   Fri Dec 11 18:02:50 2026 -0300
+
+    updates-carrusel-features
+
+[1mdiff --git a/agro-back-nestjs/prisma/schema.prisma b/agro-back-nestjs/prisma/schema.prisma[m
+[1mindex 4937e43..2192d88 100644[m
+[1m--- a/agro-back-nestjs/prisma/schema.prisma[m
+[1m+++ b/agro-back-nestjs/prisma/schema.prisma[m
+[36m@@ -146,6 +146,35 @@[m [mmodel ListingImage {[m
+   @@index([listingId, position])[m
+ }[m
+ [m
+[32m+[m
+[32m+[m[32mmodel SellerLogo {[m
+[32m+[m[32m  id        String  @id @default(cuid())[m
+[32m+[m[32m  listingId String[m
+[32m+[m[32m  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)[m
+[32m+[m
+[32m+[m[32m  publicId String @unique // id del archivo en Cloudinary (incluye la carpeta)[m
+[32m+[m[32m  width    Int[m
+[32m+[m[32m  height   Int[m
+[32m+[m
+[32m+[m[32m  createdAt DateTime @default(now())[m
+[32m+[m
+[32m+[m[32m  @@index([listingId])[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mmodel SellerBanner {[m
+[32m+[m[32m  id        String  @id @default(cuid())[m
+[32m+[m[32m  listingId String[m
+[32m+[m[32m  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)[m
+[32m+[m
+[32m+[m[32m  publicId String @unique // id del archivo en Cloudinary (incluye la carpeta)[m
+[32m+[m[32m  width    Int[m
+[32m+[m[32m  height   Int[m
+[32m+[m
+[32m+[m[32m  createdAt DateTime @default(now())[m
+[32m+[m
+[32m+[m[32m  @@index([listingId])[m
+[32m+[m[32m}[m
+[32m+[m
+ // ===================== Suscripcion[m
+ enum SubscriptionStatus {[m
+   ACTIVE[m
