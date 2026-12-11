@@ -15,6 +15,10 @@ import { AdminPlansController } from './plans/admin-plans.controller';
 import { AdminPlansService } from './plans/admin-plans.service';
 import { AdminSubscriptionsController } from './subscriptions/admin-subscriptions.controller';
 import { AdminSubscriptionsService } from './subscriptions/admin-subscriptions.service';
+import { AdminInquiriesController } from './inquiries/admin-inquiries.controller';
+import { AdminSessionsController } from './sessions/admin-sessions.controller';
+import { AdminInquiriesService } from './inquiries/admin-inquiries.service';
+import { AdminSessionsService } from './sessions/admin-sessions.service';
 
 @Module({
 
@@ -33,6 +37,8 @@ import { AdminSubscriptionsService } from './subscriptions/admin-subscriptions.s
     AdminListingsController,
     AdminPlansController,
     AdminSubscriptionsController,
+    AdminInquiriesController,
+    AdminSessionsController,
   ],
 
   providers: [
@@ -40,7 +46,9 @@ import { AdminSubscriptionsService } from './subscriptions/admin-subscriptions.s
     AdminDashboardService,
     AdminListingsService,
     AdminPlansService,
-    AdminSubscriptionsService
+    AdminSubscriptionsService,
+    AdminInquiriesService,
+    AdminSessionsService,
   ],
 })
 export class AdminModule { }

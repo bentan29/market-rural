@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     return (
         <SidebarProvider className="min-h-[calc(100svh-var(--header-height))]">
+
             {/* usePathname() necesita Suspense: la ruta recién se conoce al pedir la página */}
             <Suspense fallback={null}>
                 <AdminSidebar />
@@ -30,6 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                 <main className="flex flex-1 flex-col gap-4 p-4">{children}</main>
             </SidebarInset>
+            
         </SidebarProvider>
     )
 }

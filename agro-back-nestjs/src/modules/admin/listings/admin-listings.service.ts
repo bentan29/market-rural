@@ -1,11 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ListingOperation, ListingStatus, Prisma, RentPeriod } from '@prisma/client'
-import { FEATURED_NO_EXPIRY } from 'src/common/constants/listing.constants'
+import { FEATURED_NO_EXPIRY, MAX_LISTING_IMAGES } from 'src/common/constants/listing.constants'
 import { isFeatured } from 'src/common/utils/listing.util'
 import { PrismaService } from 'src/core/prisma/prisma.module'
 import { AdminListingsQueryDto, AdminListingsSort } from './dto/admin-listings-query.dto'
 import { AdminUpdateListingDto } from './dto/admin-listing.dto'
 import { CloudinaryService } from 'src/modules/cloudinary/cloudinary.service'
+import { ListingImageInputDto } from 'src/modules/listings/dto/listing-image-input.dto'
 
 const ORDER_BY: Record<AdminListingsSort, Prisma.ListingOrderByWithRelationInput[]> = {
     newest: [{ createdAt: 'desc' }],
@@ -158,16 +159,28 @@ export class AdminListingsService {
         }
     }
 
-    //? --- Editar datos y quitar fotos
+    //? --- Firma para subir fotos a la carpeta del vendedor dueño de la publicación
+    async imageSignature(id: string) {
+        const listing = await this.prisma.listing.findUnique({
+            where: { id },
+            select: { sellerId: true },
+        })
+        if (!listing) throw new NotFoundException('Publicación no encontrada')
+
+        return this.cloudinary.signUpload(listing.sellerId)
+    }
+
+    //? --- Editar datos, quitar fotos y agregar fotos nuevas
     async update(id: string, dto: AdminUpdateListingDto) {
-        const { removeImageIds = [], ...fields } = dto
+        const { removeImageIds = [], newImages = [], ...fields } = dto
 
         const current = await this.prisma.listing.findUnique({
             where: { id },
             select: {
+                sellerId: true,
                 operation: true,
                 rentPeriod: true,
-                images: { select: { id: true, publicId: true } },
+                images: { select: { id: true, publicId: true, position: true } },
             },
         })
         if (!current) throw new NotFoundException('Publicación no encontrada')
@@ -177,6 +190,12 @@ export class AdminListingsService {
             throw new BadRequestException('Alguna foto a quitar no pertenece a esta publicación')
         }
 
+        //- Mismo tope de fotos que para el vendedor
+        if (current.images.length - toRemove.length + newImages.length > MAX_LISTING_IMAGES) {
+            throw new BadRequestException(`Una publicación puede tener hasta ${MAX_LISTING_IMAGES} fotos`)
+        }
+        this.assertValidImages(current.sellerId, newImages)
+
         //- En alquiler hace falta el período: se valida sobre el estado final
         const operation = fields.operation ?? current.operation
         let rentPeriod: RentPeriod | null = null
@@ -185,21 +204,46 @@ export class AdminListingsService {
             if (!rentPeriod) throw new BadRequestException('Falta el período de alquiler')
         }
 
-        //- El slug no cambia aunque cambie el título: los enlaces ya compartidos siguen funcionando
-        await this.prisma.$transaction(async (tx) => {
-            if (toRemove.length > 0) {
-                await tx.listingImage.deleteMany({
-                    where: { id: { in: toRemove.map((image) => image.id) }, listingId: id },
-                })
-            }
-            await tx.listing.update({
-                where: { id },
-                data: { ...fields, operation, rentPeriod },
-            })
-        })
+        //- Las fotos nuevas se agregan después de las que ya había
+        const nextPosition = current.images.reduce((max, image) => Math.max(max, image.position), -1) + 1
 
-        //- Fuera de la transacción: si Cloudinary falla, el cambio no se pierde (queda en el log)
-        await this.cloudinary.destroy(toRemove.map((image) => image.publicId))
+        try {
+            //- El slug no cambia aunque cambie el título: los enlaces ya compartidos siguen funcionando
+            await this.prisma.$transaction(async (tx) => {
+                if (toRemove.length > 0) {
+                    await tx.listingImage.deleteMany({
+                        where: { id: { in: toRemove.map((image) => image.id) }, listingId: id },
+                    })
+                }
+                await tx.listing.update({
+                    where: { id },
+                    data: {
+                        ...fields,
+                        operation,
+                        rentPeriod,
+                        ...(newImages.length > 0 && {
+                            images: {
+                                create: newImages.map((image, i) => ({
+                                    publicId: image.publicId,
+                                    width: image.width,
+                                    height: image.height,
+                                    position: nextPosition + i,
+                                })),
+                            },
+                        }),
+                    },
+                })
+            })
+
+            //- Fuera de la transacción: si Cloudinary falla, el cambio no se pierde (queda en el log)
+            await Promise.all([
+                this.cloudinary.destroy(toRemove.map((image) => image.publicId)),
+                this.cloudinary.untag(newImages.map((image) => image.publicId)),
+            ])
+        } catch (error) {
+            if (this.isUniqueViolation(error)) throw new ConflictException('Una de las fotos ya está en uso')
+            throw error
+        }
 
         return { ok: true }
     }
@@ -297,5 +341,21 @@ export class AdminListingsService {
             data: { status: ListingStatus.PAUSED, featuredUntil: null },
         })
         return { paused: count }
+    }
+
+    //- Las fotos tienen que ser de la carpeta del vendedor dueño y no repetirse
+    private assertValidImages(sellerId: string, images: ListingImageInputDto[]) {
+        if (new Set(images.map((image) => image.publicId)).size !== images.length) {
+            throw new BadRequestException('Hay fotos repetidas')
+        }
+        for (const image of images) {
+            if (!this.cloudinary.isValidUpload(sellerId, image)) {
+                throw new BadRequestException('Una de las fotos no es válida. Volvé a subirla.')
+            }
+        }
+    }
+
+    private isUniqueViolation(error: unknown) {
+        return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
     }
 }

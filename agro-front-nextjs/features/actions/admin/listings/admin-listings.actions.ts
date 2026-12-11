@@ -10,6 +10,15 @@ function refresh(id?: string) {
     if (id) revalidatePath(`/admin/publicaciones/${id}`)
 }
 
+//- Prueba de que la foto se subió de verdad a Cloudinary (la misma que manda el vendedor)
+export type AdminNewImage = {
+    publicId: string
+    version: number
+    signature: string
+    width: number
+    height: number
+}
+
 export type AdminListingUpdate = {
     title?: string
     description?: string
@@ -21,6 +30,23 @@ export type AdminListingUpdate = {
     horsepower?: number | null
     condition?: "NEW" | "USED"
     removeImageIds?: string[]
+    newImages?: AdminNewImage[]
+}
+
+//- Datos firmados para subir directo a Cloudinary
+export type AdminImageSignature = {
+    cloudName: string
+    apiKey: string
+    timestamp: number
+    folder: string
+    tags: string
+    allowed_formats: string
+    transformation: string
+    signature: string
+}
+
+export async function getAdminImageSignatureAction(id: string) {
+    return adminFetch<AdminImageSignature>(`/admin/listings/${id}/images/signature`, { method: "POST" })
 }
 
 export async function updateAdminListingAction(id: string, body: AdminListingUpdate) {

@@ -28,6 +28,13 @@ export class AdminListingsController {
         return this.service.findOne(id)
     }
 
+    //- Firma para subir fotos directo a Cloudinary (carpeta del vendedor dueño)
+    @Post(':id/images/signature')
+    @HttpCode(200)
+    imageSignature(@Param('id') id: string) {
+        return this.service.imageSignature(id)
+    }
+
     @Patch(':id')
     update(@Param('id') id: string, @Body() dto: AdminUpdateListingDto) {
         return this.service.update(id, dto)
