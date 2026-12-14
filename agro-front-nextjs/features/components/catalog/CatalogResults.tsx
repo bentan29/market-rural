@@ -15,6 +15,10 @@ const MACHINE_VALUES = new Set<string>(
 
 const MAX_YEAR = new Date().getFullYear() + 1
 
+//- Mismos topes que ListingsQueryDto (Nest responde 400 si se pasan)
+const MAX_SPEC_FILTERS = 10
+const MAX_SPEC_LENGTH = 60
+
 const inRange = (value: number | null, min: number, max: number) =>
   value !== null && value >= min && value <= max ? value : null
 
@@ -33,6 +37,9 @@ function sanitize(f: Parsed) {
     maxHours: inRange(f.maxHours, 0, 200_000),
     minHorsepower: inRange(f.minHorsepower, 1, 5_000),
     maxHorsepower: inRange(f.maxHorsepower, 1, 5_000),
+    spec: f.spec
+      .filter((entry) => entry.length > 0 && entry.length <= MAX_SPEC_LENGTH)
+      .slice(0, MAX_SPEC_FILTERS),
     page: Math.min(1000, Math.max(1, f.page)),
   }
 }
@@ -56,6 +63,7 @@ export async function CatalogResults({ scope, basePath, countLabel = "", searchP
     filters.operation.length > 0 ||
     filters.type.length > 0 ||
     filters.condition.length > 0 ||
+    filters.spec.length > 0 ||
     [
       filters.yearFrom, filters.yearTo, filters.minPrice, filters.maxPrice,
       filters.maxHours, filters.minHorsepower, filters.maxHorsepower,

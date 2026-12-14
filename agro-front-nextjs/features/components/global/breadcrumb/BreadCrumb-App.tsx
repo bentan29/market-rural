@@ -40,31 +40,42 @@ export function AppBreadcrumb({ labels = {}, unlinked = [] }: AppBreadcrumbProps
     const noLink = new Set([...BREADCRUMB_UNLINKED, ...unlinked])
 
     const segments = pathname.split('/').filter(Boolean)
+    const last = segments.length - 1
 
     return (
-        <Breadcrumb>
-            <BreadcrumbList>
+        <Breadcrumb className="min-w-0">
+            {/* Una sola línea; en el celular solo se ven los dos últimos niveles */}
+            <BreadcrumbList className="flex-nowrap gap-1.5 text-xs sm:gap-2.5 sm:text-sm">
                 {segments.map((segment, index) => {
                     const href = `/${segments.slice(0, index + 1).join('/')}`
-                    const isLast = index === segments.length - 1
+                    const isLast = index === last
+
+                    //- En el celular se ocultan los niveles anteriores al penúltimo
+                    const hiddenOnMobile = index < last - 1
 
                     const label = allLabels[segment] ?? fallbackLabel(segment)
 
                     return (
                         <React.Fragment key={href}>
-                            {index > 0 && <BreadcrumbSeparator />}
+                            {index > 0 && (
+                                <BreadcrumbSeparator
+                                    className={index < last ? 'hidden shrink-0 sm:block' : 'shrink-0'}
+                                />
+                            )}
 
-                            <BreadcrumbItem>
+                            <BreadcrumbItem
+                                className={hiddenOnMobile ? 'hidden min-w-0 sm:inline-flex' : 'min-w-0'}
+                            >
                                 {isLast ? (
-                                    <BreadcrumbPage>
+                                    <BreadcrumbPage className="block max-w-[11rem] truncate sm:max-w-md">
                                         {label}
                                     </BreadcrumbPage>
                                 ) : noLink.has(segment) ? (
-                                    <span>{label}</span>
+                                    <span className="block max-w-[8rem] truncate sm:max-w-xs">{label}</span>
                                 ) : (
                                     <Link
                                         href={href}
-                                        className="hover:text-foreground transition-colors"
+                                        className="block max-w-[8rem] truncate transition-colors hover:text-foreground sm:max-w-xs"
                                     >
                                         {label}
                                     </Link>

@@ -11,6 +11,7 @@ import { PrivateListingsDto } from './dto/private-listings.dto';
 import { FEATURED_NO_EXPIRY, MAX_LISTING_IMAGES } from 'src/common/constants/listing.constants';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { ListingImageInputDto } from './dto/listing-image-input.dto';
+import { sanitizeSpecs, specFilters } from 'src/common/utils/specs.util';
 
 //* Ordenamiento
 const ORDER_BY: Record<ListingsSort, Prisma.ListingOrderByWithRelationInput[]> = {
@@ -59,8 +60,11 @@ export class ListingsService {
     //? --- Crear una publicacion
     async create(sellerId: string, dto: CreateListingDto) {
 
-        //- Las fotos no son columnas de Listing: se separan del resto
-        const { newImages = [], ...data } = dto
+        //- Las fotos y los datos extra no se guardan tal cual: se separan del resto
+        const { newImages = [], specs, ...data } = dto
+
+        //- Se valida primero: si los datos extra están mal, ni se consulta la base
+        const cleanSpecs = sanitizeSpecs(specs)
 
         //- Suscripción (con el tope del plan) y cantidad ya publicada, en paralelo
         const [sub, total] = await Promise.all([
@@ -93,6 +97,7 @@ export class ListingsService {
             const listing = await this.prismaClient.listing.create({
                 data: {
                     ...data,
+                    ...(cleanSpecs && { specs: cleanSpecs }),
                     status: ListingStatus.PUBLISHED,
                     rentPeriod: data.operation === ListingOperation.RENT ? data.rentPeriod : null,
                     slug: `${slugify(data.title) || 'publicacion'}-${randomSuffix()}`,
@@ -292,7 +297,7 @@ export class ListingsService {
             select: {
                 id: true, slug: true, title: true, operation: true, rentPeriod: true,
                 condition: true, price: true, machineType: true, year: true,
-                hours: true, horsepower: true, location: true, country: true,
+                hours: true, horsepower: true, specs: true, location: true, country: true,
                 description: true, status: true, featuredUntil: true, createdAt: true,
                 images: {
                     select: { id: true, publicId: true, width: true, height: true },
@@ -315,7 +320,10 @@ export class ListingsService {
 
     //? --- Editamos una publicacion propia (datos y fotos)
     async update(sellerId: string, listingId: string, dto: UpdateListingDto) {
-        const { newImages = [], removeImageIds = [], ...fields } = dto
+        const { newImages = [], removeImageIds = [], specs, ...fields } = dto
+
+        //- Si vienen datos extra, reemplazan a los anteriores (vacío = se borran). Si no vienen, no se tocan
+        const cleanSpecs = specs === undefined ? undefined : sanitizeSpecs(specs)
 
         //- El where con sellerId evita editar publicaciones ajenas
         const current = await this.prismaClient.listing.findFirst({
@@ -365,6 +373,7 @@ export class ListingsService {
                         ...fields,
                         operation,
                         rentPeriod,
+                        ...(specs !== undefined && { specs: cleanSpecs ?? Prisma.DbNull }),
                         ...(newImages.length > 0 && {
                             images: {
                                 create: newImages.map((image, i) => ({
@@ -481,7 +490,7 @@ export class ListingsService {
 
         const {
             q, seller, operation, type, condition, country, yearFrom, yearTo,
-            minPrice, maxPrice, maxHours, minHorsepower, maxHorsepower, sort,
+            minPrice, maxPrice, maxHours, minHorsepower, maxHorsepower, spec, sort,
         } = query
 
         const page = query.page ?? 1
@@ -524,6 +533,9 @@ export class ListingsService {
 
         const horsepower = range(minHorsepower, maxHorsepower)
         if (horsepower) filters.push({ horsepower })
+
+        //- Datos extra (horas de trilla, kilometraje, ancho...). Quien filtra por uno solo ve las que lo tienen cargado
+        filters.push(...specFilters(spec))
 
         const where: Prisma.ListingWhereInput = { AND: filters }
 
@@ -571,6 +583,7 @@ export class ListingsService {
                 year: true,
                 hours: true,
                 horsepower: true,
+                specs: true,
                 location: true,
                 country: true,
                 description: true,
@@ -663,4 +676,3 @@ export class ListingsService {
 
 
 }
-

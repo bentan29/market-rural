@@ -29,6 +29,8 @@ export type AdminListingUpdate = {
     hours?: number | null
     horsepower?: number | null
     condition?: "NEW" | "USED"
+    //- Reemplaza todos los datos extra; {} los borra. Si no se manda, no se tocan
+    specs?: Record<string, number | string | boolean>
     removeImageIds?: string[]
     newImages?: AdminNewImage[]
 }

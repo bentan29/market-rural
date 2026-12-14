@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { toast } from "@/components/ui/toast"
 import { updateListingAction } from "@/features/actions/private/listings/update-listing.action"
+import { specsToFormValues } from "@/features/constants/products/machine-specs.constant"
 import type { CreateListingPayload, ListingFormInput } from "@/features/schemas/listings/listing.schema"
 import type { MyListingDetail } from "@/lib/types/listing.type"
 import { ListingFormApp, type ListingSubmitResult } from "../form/ListingForm-App"
@@ -25,6 +26,7 @@ export function EditListingContainer({ listingId, listing }: Props) {
         year: String(listing.year),
         hours: listing.hours?.toString() ?? "",
         horsepower: listing.horsepower?.toString() ?? "",
+        specs: specsToFormValues(listing.specs),
         price: String(listing.price),
         description: listing.description,
         country: listing.country ?? "",

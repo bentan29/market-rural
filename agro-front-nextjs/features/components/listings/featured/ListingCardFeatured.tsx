@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
 import { getMachineLabel } from "@/features/constants/products/type-machine.constant"
 import { formatPrice } from "@/features/helpers/format-price"
+import { listingSummary } from "@/features/helpers/listing-summary"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
 import type { ListingType } from "@/lib/types/listing.type"
 import { cn } from "@/lib/utils"
@@ -23,14 +24,13 @@ const RENT_PERIOD = { DAY: "/ día", WEEK: "/ semana", MONTH: "/ mes" } as const
 
 //- Card para las destacadas del home: más aire, precio protagonista y sin ficha técnica ni perfil del vendedor
 export function ListingCardFeatured({ listing }: { listing: ListingType }) {
-    const { slug, title, operation, rentPeriod, condition, price, machineType, year, hours, location, coverImageId, country } = listing
+    const { slug, title, operation, rentPeriod, condition, price, machineType, location, coverImageId, country } = listing
 
     const op = OPERATION[operation]
     const countryLabel = country ? COUNTRY_NAMES.get(country) ?? country : null
 
-    const details = [String(year), hours != null ? `${hours.toLocaleString("es-UY")} h` : null]
-        .filter(Boolean)
-        .join(" · ")
+    //- Año y los datos principales del tipo de máquina
+    const details = listingSummary(listing, 3)
 
     return (
         <Link
@@ -98,7 +98,7 @@ export function ListingCardFeatured({ listing }: { listing: ListingType }) {
                                 <span className="ml-1 text-xs font-medium text-stone-500">{RENT_PERIOD[rentPeriod]}</span>
                             )}
                         </p>
-                        <p className="mt-1.5 text-xs tabular-nums text-stone-500">{details}</p>
+                        <p className="mt-1.5 truncate text-xs tabular-nums text-stone-500">{details}</p>
                     </div>
 
                     <span

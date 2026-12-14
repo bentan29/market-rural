@@ -7,6 +7,7 @@ import { AdminListingsQueryDto, AdminListingsSort } from './dto/admin-listings-q
 import { AdminUpdateListingDto } from './dto/admin-listing.dto'
 import { CloudinaryService } from 'src/modules/cloudinary/cloudinary.service'
 import { ListingImageInputDto } from 'src/modules/listings/dto/listing-image-input.dto'
+import { sanitizeSpecs } from 'src/common/utils/specs.util'
 
 const ORDER_BY: Record<AdminListingsSort, Prisma.ListingOrderByWithRelationInput[]> = {
     newest: [{ createdAt: 'desc' }],
@@ -118,7 +119,7 @@ export class AdminListingsService {
             select: {
                 id: true, slug: true, title: true, operation: true, rentPeriod: true,
                 condition: true, price: true, machineType: true, year: true, hours: true,
-                horsepower: true, location: true, country: true, description: true,
+                horsepower: true, specs: true, location: true, country: true, description: true,
                 status: true, featuredUntil: true, createdAt: true, updatedAt: true,
                 images: {
                     select: { id: true, publicId: true, width: true, height: true },
@@ -172,7 +173,10 @@ export class AdminListingsService {
 
     //? --- Editar datos, quitar fotos y agregar fotos nuevas
     async update(id: string, dto: AdminUpdateListingDto) {
-        const { removeImageIds = [], newImages = [], ...fields } = dto
+        const { removeImageIds = [], newImages = [], specs, ...fields } = dto
+
+        //- Si vienen datos extra, reemplazan a los anteriores (vacío = se borran). Si no vienen, no se tocan
+        const cleanSpecs = specs === undefined ? undefined : sanitizeSpecs(specs)
 
         const current = await this.prisma.listing.findUnique({
             where: { id },
@@ -221,6 +225,7 @@ export class AdminListingsService {
                         ...fields,
                         operation,
                         rentPeriod,
+                        ...(specs !== undefined && { specs: cleanSpecs ?? Prisma.DbNull }),
                         ...(newImages.length > 0 && {
                             images: {
                                 create: newImages.map((image, i) => ({

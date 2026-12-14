@@ -12,6 +12,14 @@ import {
     type AdminNewImage,
 } from "@/features/actions/admin/listings/admin-listings.actions"
 import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
+import {
+    buildSpecs,
+    getSpecProfile,
+    parseSpecInput,
+    SPEC_FIELDS,
+    specsToFormValues,
+    type SpecField,
+} from "@/features/constants/products/machine-specs.constant"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
 import { cn } from "@/lib/utils"
 import { AdminListingDetail } from "@/lib/interfaces/admin/admin-listing.interface"
@@ -27,6 +35,18 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"]
 const toNumber = (value: string) => (value.trim() === "" ? null : Number(value))
 
 type NewPhoto = { key: string; file: File; preview: string }
+type SpecValues = Record<string, number | string | boolean>
+
+const sameSpecs = (a: SpecValues, b: SpecValues) => {
+    const keys = Object.keys(a)
+    return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key])
+}
+
+//- Opciones de un campo de tipo lista o sí/no
+function specOptions(spec: SpecField) {
+    if (spec.kind === "select") return spec.options
+    return [{ value: "true", label: "Sí" }, { value: "false", label: "No" }]
+}
 
 //- Sube una foto directo a Cloudinary con los datos firmados por el backend
 async function uploadToCloudinary(file: File, sig: AdminImageSignature): Promise<AdminNewImage> {
@@ -80,6 +100,15 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
         condition: listing.condition,
     })
 
+    //- Datos propios del tipo de máquina (el admin no cambia el tipo)
+    const profile = getSpecProfile(listing.machineType)
+    const [specs, setSpecs] = useState<Record<string, string>>(() => specsToFormValues(listing.specs))
+
+    //- Lo guardado, normalizado igual que lo que se envía, para saber si algo cambió
+    const originalSpecs = buildSpecs(listing.machineType, specsToFormValues(listing.specs))
+    const currentSpecs = buildSpecs(listing.machineType, specs)
+    const specsChanged = !sameSpecs(originalSpecs, currentSpecs)
+
     //- Libera las vistas previas al salir de la pantalla
     const photosRef = useRef<NewPhoto[]>([])
     useEffect(() => {
@@ -94,6 +123,8 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
 
     const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
         setForm({ ...form, [key]: e.target.value })
+
+    const setSpec = (key: string, value: string) => setSpecs((current) => ({ ...current, [key]: value }))
 
     function toggleImage(id: string) {
         setRemoved((list) => (list.includes(id) ? list.filter((i) => i !== id) : [...list, id]))
@@ -143,6 +174,15 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
     function onSubmit(e: React.FormEvent) {
         e.preventDefault()
 
+        //- Los datos propios se validan antes de enviar
+        for (const key of profile.fields) {
+            const { error } = parseSpecInput(SPEC_FIELDS[key], specs[key])
+            if (error) {
+                toast.add({ type: "error", description: `${SPEC_FIELDS[key].label}: ${error}` })
+                return
+            }
+        }
+
         //- Solo viaja lo que cambió
         const body: AdminListingUpdate = {}
         if (form.title.trim() !== listing.title) body.title = form.title.trim()
@@ -154,6 +194,8 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
         if (toNumber(form.hours) !== listing.hours) body.hours = toNumber(form.hours)
         if (toNumber(form.horsepower) !== listing.horsepower) body.horsepower = toNumber(form.horsepower)
         if (form.condition !== listing.condition) body.condition = form.condition
+        //- Reemplaza todos los datos propios (vacío = se borran)
+        if (specsChanged) body.specs = currentSpecs
         if (removed.length > 0) body.removeImageIds = removed
 
         startTransition(async () => {
@@ -193,6 +235,7 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
     const dirty =
         removed.length > 0 ||
         photos.length > 0 ||
+        specsChanged ||
         form.title.trim() !== listing.title ||
         form.description.trim() !== listing.description ||
         Number(form.price) !== listing.price ||
@@ -202,6 +245,10 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
         toNumber(form.hours) !== listing.hours ||
         toNumber(form.horsepower) !== listing.horsepower ||
         form.condition !== listing.condition
+
+    //- Horas y potencia se muestran si el tipo las tiene o si la publicación ya trae el dato
+    const showHours = profile.hours !== null || listing.hours !== null
+    const showHorsepower = profile.horsepower !== null || listing.horsepower !== null
 
     return (
         <form onSubmit={onSubmit} className="space-y-5">
@@ -229,15 +276,50 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
                     <input className={field} type="number" value={form.year} onChange={set("year")} />
                 </label>
 
-                <label className="space-y-1.5 text-sm font-medium">
-                    Horas de uso
-                    <input className={field} type="number" min={0} value={form.hours} onChange={set("hours")} placeholder="Sin dato" />
-                </label>
+                {showHours && (
+                    <label className="space-y-1.5 text-sm font-medium">
+                        {profile.hours?.label ?? "Horas de uso"}
+                        <input className={field} type="number" min={0} value={form.hours} onChange={set("hours")} placeholder="Sin dato" />
+                    </label>
+                )}
 
-                <label className="space-y-1.5 text-sm font-medium">
-                    Potencia (HP)
-                    <input className={field} type="number" min={1} value={form.horsepower} onChange={set("horsepower")} placeholder="Sin dato" />
-                </label>
+                {showHorsepower && (
+                    <label className="space-y-1.5 text-sm font-medium">
+                        {profile.horsepower?.label ?? "Potencia (HP)"}
+                        <input className={field} type="number" min={1} value={form.horsepower} onChange={set("horsepower")} placeholder="Sin dato" />
+                    </label>
+                )}
+
+                {/* Datos propios del tipo de máquina */}
+                {profile.fields.map((key) => {
+                    const spec: SpecField = SPEC_FIELDS[key]
+
+                    return (
+                        <label key={key} className="space-y-1.5 text-sm font-medium">
+                            {spec.label}
+                            {spec.kind === "int" || spec.kind === "decimal" ? (
+                                <input
+                                    className={field}
+                                    inputMode={spec.kind === "int" ? "numeric" : "decimal"}
+                                    value={specs[key] ?? ""}
+                                    onChange={(e) => setSpec(key, e.target.value)}
+                                    placeholder={spec.unit ? `Sin dato (${spec.unit})` : "Sin dato"}
+                                />
+                            ) : (
+                                <select
+                                    className={field}
+                                    value={specs[key] ?? ""}
+                                    onChange={(e) => setSpec(key, e.target.value)}
+                                >
+                                    <option value="">Sin dato</option>
+                                    {specOptions(spec).map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </select>
+                            )}
+                        </label>
+                    )
+                })}
 
                 <label className="space-y-1.5 text-sm font-medium">
                     País

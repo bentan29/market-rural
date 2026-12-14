@@ -1,6 +1,9 @@
 export type ListingStatus = 'DRAFT' | 'PUBLISHED' | 'PAUSED' | 'SOLD' | 'RENTED' | 'EXPIRED'
 export type ListingOperation = 'SALE' | 'RENT'
 
+//- Datos extra según el tipo de máquina (horas de trilla, kilometraje, ancho...)
+export type ListingSpecs = Record<string, number | string | boolean>
+
 export type ListingType = {
   id: string
   slug: string
@@ -15,6 +18,7 @@ export type ListingType = {
   featuredUntil: string | null
   year: number
   hours: number | null
+  specs?: ListingSpecs | null
   location: string
   status: ListingStatus
   country: string | null
@@ -58,10 +62,9 @@ export type PublicListingDetail = Omit<ListingType, 'seller'> & {
     displayName: string
     slug: string
     avatarUrl: string | null
-    whatsapp: string 
+    whatsapp: string
     website: string | null
     country: string
     location: string
   }
 }
-

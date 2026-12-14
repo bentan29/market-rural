@@ -8,10 +8,15 @@ import {
     FlashIcon,
     Location01Icon,
 } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import { Badge } from "@/components/ui/badge"
 import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
 import { getMachineLabel } from "@/features/constants/products/type-machine.constant"
+import {
+    formatSpecValue,
+    getSpecProfile,
+    SPEC_FIELDS,
+} from "@/features/constants/products/machine-specs.constant"
 import { getListingDetails } from "@/features/actions/public/listings/get-listing-detail"
 import { telUrl, whatsappUrl } from "@/features/helpers/contact-phone"
 import { ContactForm } from "@/features/components/listing-details/ContactForm"
@@ -30,6 +35,15 @@ const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
 
 const CONDITION_LABEL = { NEW: "Nueva", USED: "Usada" } as const
 const RENT_PERIOD_LABEL = { DAY: "por día", WEEK: "por semana", MONTH: "por mes" } as const
+
+//- Los datos sin ícono propio se muestran solo con su nombre
+type SpecRow = { icon?: IconSvgElement; label: string; value: string }
+
+const SPEC_ICONS: Partial<Record<string, IconSvgElement>> = {
+    mileage: DashboardSpeed01Icon,
+    threshingHours: DashboardSpeed01Icon,
+    powerKva: FlashIcon,
+}
 
 type Props = {
     params: Promise<{ slug: string }>
@@ -79,24 +93,37 @@ async function ListingDetail({ params }: Props) {
     const wa = seller.whatsapp ? whatsappUrl(seller.whatsapp, seller.country, waText) : null
     const tel = telUrl(seller.whatsapp, seller.country)
 
-    const specs = [
+    //- Qué datos tiene este tipo de máquina (horas, potencia y campos propios)
+    const profile = getSpecProfile(listing.machineType)
+
+    const specs: SpecRow[] = [
         { icon: Calendar03Icon, label: "Año", value: String(listing.year) },
-        {
-            icon: DashboardSpeed01Icon,
-            label: "Horas de uso",
-            value: listing.hours != null ? `${listing.hours.toLocaleString("es-UY")} h` : "—",
-        },
-        {
-            icon: FlashIcon,
-            label: "Potencia",
-            value: listing.horsepower != null ? `${listing.horsepower} HP` : "—",
-        },
-        {
-            icon: Location01Icon,
-            label: "Ubicación",
-            value: [listing.location, country?.name].filter(Boolean).join(", "),
-        },
     ]
+
+    if (listing.hours != null) {
+        specs.push({
+            icon: DashboardSpeed01Icon,
+            label: profile.hours?.label ?? "Horas de uso",
+            value: `${listing.hours.toLocaleString("es-UY")} h`,
+        })
+    }
+
+    if (listing.horsepower != null) {
+        specs.push({ icon: FlashIcon, label: "Potencia", value: `${listing.horsepower} HP` })
+    }
+
+    //- Datos propios del tipo: solo los que el vendedor completó
+    for (const key of profile.fields) {
+        const value = formatSpecValue(key, listing.specs?.[key])
+        if (value === null) continue
+        specs.push({ icon: SPEC_ICONS[key], label: SPEC_FIELDS[key].label, value })
+    }
+
+    specs.push({
+        icon: Location01Icon,
+        label: "Ubicación",
+        value: [listing.location, country?.name].filter(Boolean).join(", "),
+    })
 
     const url = `${SITE_URL}/maquinaria/${listing.slug}`
     const images = listing.images.slice(0, 5).map((image) => cloudinaryUrl(image.publicId))
@@ -203,7 +230,13 @@ async function ListingDetail({ params }: Props) {
                                 className="flex items-center justify-between gap-3 border-t border-dashed border-stone-200 py-3 text-sm"
                             >
                                 <dt className="flex items-center gap-2 text-stone-500">
-                                    <HugeiconsIcon icon={icon} size={16} strokeWidth={1.8} />
+                                    {icon ? (
+                                        <HugeiconsIcon icon={icon} size={16} strokeWidth={1.8} />
+                                    ) : (
+                                        <span aria-hidden className="size-4 shrink-0 grid place-items-center">
+                                            <span className="size-1 rounded-full bg-stone-300" />
+                                        </span>
+                                    )}
                                     {label}
                                 </dt>
                                 <dd className="text-right font-medium tabular-nums">{value}</dd>

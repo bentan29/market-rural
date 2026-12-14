@@ -6,6 +6,12 @@ import {
 } from "@/features/constants/products/type-machine.constant"
 import { LIST_COUNTRIES } from "@/features/constants/countries/countries"
 import { UploadedImage } from "@/features/actions/private/images/upload-image"
+import {
+  buildSpecs,
+  getSpecProfile,
+  parseSpecInput,
+  SPEC_FIELDS,
+} from "@/features/constants/products/machine-specs.constant"
 
 export const OPERATIONS = ["SALE", "RENT"] as const
 export const RENT_PERIODS = ["DAY", "WEEK", "MONTH"] as const
@@ -89,6 +95,8 @@ export const listingFormSchema = z
         .max(5_000, "Potencia inválida")
         .optional(),
     ),
+    //- Datos extra según el tipo de máquina: viven como texto y se validan abajo
+    specs: z.record(z.string(), z.string()).default({}),
     price: requiredPrice().pipe(
       z
         .number()
@@ -111,7 +119,17 @@ export const listingFormSchema = z
         message: "Elegí el período de alquiler",
       })
     }
+
+    //- Solo se validan los campos que corresponden al tipo de máquina elegido
+    for (const key of getSpecProfile(data.machineType).fields) {
+      const { error } = parseSpecInput(SPEC_FIELDS[key], data.specs[key])
+      if (error) ctx.addIssue({ code: "custom", path: ["specs", key], message: error })
+    }
   })
+  .transform((data) => ({
+    ...data,
+    specs: buildSpecs(data.machineType, data.specs),
+  }))
 
 export type ListingFormInput = z.input<typeof listingFormSchema>
 

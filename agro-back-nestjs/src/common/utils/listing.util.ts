@@ -10,7 +10,7 @@ export const publicListingWhere = (now = new Date()): Prisma.ListingWhereInput =
         subscription: {
             is: {
                 status: SubscriptionStatus.ACTIVE,
-                OR: [{expiresAt: null}, {expiresAt: {gt: now}}],
+                OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
             },
         },
     },
@@ -36,6 +36,7 @@ export const LISTING_CARD_SELECT = {
     year: true,
     hours: true,
     horsepower: true,
+    specs: true,
     location: true,
     country: true,
     createdAt: true,

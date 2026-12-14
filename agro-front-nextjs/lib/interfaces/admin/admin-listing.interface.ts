@@ -13,6 +13,9 @@ export const LISTING_STATUS_LABEL: Record<AdminListingStatus, string> = {
     EXPIRED: "Vencida",
 }
 
+//- Datos extra según el tipo de máquina (horas de trilla, kilometraje, ancho...)
+export type AdminListingSpecs = Record<string, number | string | boolean>
+
 export type AdminListingRow = {
     id: string
     slug: string
@@ -49,6 +52,7 @@ export type AdminListingsResponse = {
 export type AdminListingDetail = Omit<AdminListingRow, "coverImageId" | "seller"> & {
     hours: number | null
     horsepower: number | null
+    specs: AdminListingSpecs | null
     description: string
     featuredUntil: string | null
     updatedAt: string

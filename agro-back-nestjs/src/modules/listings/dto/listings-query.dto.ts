@@ -1,11 +1,11 @@
 import { Transform, Type } from 'class-transformer'
-import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator'
+import { ArrayMaxSize, IsArray, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator'
 import { ListingOperation, MachineCondition } from '@prisma/client'
 import { MACHINE_TYPES } from 'src/common/constants/machine-types'
 import { PaginationDto } from 'src/common/dto/pagination.dto'
 import { SELLER_COUNTRIES } from 'src/common/constants/seller.constants'
 
-export const LISTING_SORTS = ['newest', 'price_asc', 'price_desc', 'year_asc' ,'year_desc'] as const
+export const LISTING_SORTS = ['newest', 'price_asc', 'price_desc', 'year_asc', 'year_desc'] as const
 export type ListingsSort = (typeof LISTING_SORTS)[number]
 
 const MAX_YEAR = new Date().getFullYear() + 1
@@ -33,7 +33,7 @@ export class ListingsQueryDto extends PaginationDto {
 
     //- Búsqueda de texto (título y descripción)
     @IsOptional()
-    @Transform(({value}) => (typeof value === 'string') ? value.trim() || undefined : value)
+    @Transform(({ value }) => (typeof value === 'string') ? value.trim() || undefined : value)
     @IsString()
     @MaxLength(80)
     q?: string
@@ -123,5 +123,14 @@ export class ListingsQueryDto extends PaginationDto {
     @IsOptional()
     @IsIn(LISTING_SORTS, { message: 'Orden inválido' })
     sort?: ListingsSort
+
+    //- Filtros por datos extra: ?spec=threshingHours:max:3000&spec=traction:eq:4x4
+    @IsOptional()
+    @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+    @IsArray()
+    @ArrayMaxSize(10)
+    @IsString({ each: true })
+    @MaxLength(60, { each: true })
+    spec?: string[]
 
 }

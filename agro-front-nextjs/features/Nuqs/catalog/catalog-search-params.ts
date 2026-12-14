@@ -22,6 +22,8 @@ export const catalogParsers = {
     maxHours: parseAsInteger,
     minHorsepower: parseAsInteger,
     maxHorsepower: parseAsInteger,
+    //- Datos extra: "threshingHours:max:3000", "traction:eq:4x4"
+    spec: parseAsArrayOf(parseAsString).withDefault([]),
     sort: parseAsStringLiteral(CATALOG_SORTS).withDefault("newest"),
     page: parseAsInteger.withDefault(1),
 }

@@ -97,17 +97,20 @@ model User {
 }
 
 model Listing {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  title         String
-  operation     ListingOperation
-  rentPeriod    RentPeriod?
-  condition     MachineCondition
-  price         Decimal          @db.Decimal(12, 2)
-  machineType   String
-  year          Int
-  hours         Int?
-  horsepower    Int?
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  operation   ListingOperation
+  rentPeriod  RentPeriod?
+  condition   MachineCondition
+  price       Decimal          @db.Decimal(12, 2)
+  machineType String
+  year        Int
+  hours       Int?
+  horsepower  Int?
+
+  specs Json? // campos extra según el tipo de máquina (ver machine-specs.ts)
+
   location      String
   country       String?
   description   String
@@ -145,7 +148,6 @@ model ListingImage {
 
   @@index([listingId, position])
 }
-
 
 // ===================== Suscripcion
 enum SubscriptionStatus {

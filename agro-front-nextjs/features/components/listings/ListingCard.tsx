@@ -20,6 +20,12 @@ import {
     MACHINE_GROUPS,
     type MachineItem,
 } from "@/features/constants/products/type-machine.constant"
+import {
+    formatSpecValue,
+    getSpecProfile,
+    SPEC_FIELDS,
+    type CardSlot,
+} from "@/features/constants/products/machine-specs.constant"
 import type { ListingType } from "@/lib/types/listing.type"
 import { cn } from "@/lib/utils"
 import { ButtonFavorite } from "./Button-Favorite"
@@ -55,6 +61,16 @@ const MACHINE_LABELS = new Map<string, string>(
         .map((item) => [item.value, item.label])
 )
 
+//- Íconos de la ficha. Los datos sin ícono propio usan el del tractor
+const SLOT_ICONS: Partial<Record<CardSlot, IconSvgElement>> = {
+    year: Calendar03Icon,
+    hours: DashboardSpeed01Icon,
+    horsepower: HorseHeadIcon,
+    mileage: DashboardSpeed01Icon,
+    threshingHours: DashboardSpeed01Icon,
+    powerKva: HorseHeadIcon,
+}
+
 interface Spec {
     icon: IconSvgElement
     label: string
@@ -74,27 +90,36 @@ export function ListingCard({ listing }: Props) {
 
     const formattedPrice = formatPrice(price)
 
-    const specs: Spec[] = [
-        {
-            icon: Calendar03Icon,
-            label: "Año",
-            value: String(year),
-        },
-        {
-            icon: DashboardSpeed01Icon,
-            label: "Horas",
-            value: hours != null
-                ? `${hours.toLocaleString("es-UY")} h`
-                : "—",
-        },
-        {
-            icon: HorseHeadIcon,
-            label: "Potencia",
-            value: horsepower != null
-                ? `${horsepower} HP`
-                : "—",
-        },
-    ]
+    //- Qué datos muestra la ficha depende del tipo de máquina
+    const profile = getSpecProfile(machineType)
+
+    const specs: Spec[] = profile.card.map((slot): Spec => {
+        const icon = SLOT_ICONS[slot] ?? TractorIcon
+
+        if (slot === "year") return { icon, label: "Año", value: String(year) }
+
+        if (slot === "hours") {
+            return {
+                icon,
+                label: "Horas",
+                value: hours != null ? `${hours.toLocaleString("es-UY")} h` : "—",
+            }
+        }
+
+        if (slot === "horsepower") {
+            return {
+                icon,
+                label: "Potencia",
+                value: horsepower != null ? `${horsepower} HP` : "—",
+            }
+        }
+
+        return {
+            icon,
+            label: SPEC_FIELDS[slot].short,
+            value: formatSpecValue(slot, listing.specs?.[slot]) ?? "—",
+        }
+    })
 
     const op = operationConfig[operation]
     const category = MACHINE_LABELS.get(machineType) ?? "Maquinaria"
@@ -219,7 +244,10 @@ export function ListingCard({ listing }: Props) {
                 </div>
 
                 {/* Ficha técnica */}
-                <dl className="grid grid-cols-3 divide-x divide-stone-200 border-y border-stone-200 py-3">
+                <dl
+                    className="grid divide-x divide-stone-200 border-y border-stone-200 py-3"
+                    style={{ gridTemplateColumns: `repeat(${specs.length}, minmax(0, 1fr))` }}
+                >
                     {specs.map(({ icon, label, value }) => (
                         <div
                             key={label}

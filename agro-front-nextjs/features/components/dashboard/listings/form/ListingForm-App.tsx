@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { MACHINE_GROUPS } from "@/features/constants/products/type-machine.constant"
+import { getSpecProfile, SPEC_FIELDS, type SpecField } from "@/features/constants/products/machine-specs.constant"
 import { LIST_COUNTRIES } from "@/features/constants/countries/countries"
 import {
   listingFormSchema,
@@ -51,6 +52,18 @@ const MACHINE_COMBO_GROUPS: MachineGroup[] = MACHINE_GROUPS.map((group) => ({
 
 //- Lista plana para encontrar el ítem seleccionado a partir del valor del form
 const MACHINE_FLAT_ITEMS: MachineOption[] = MACHINE_COMBO_GROUPS.flatMap((group) => group.items)
+
+//- Valor que representa "sin especificar" en los selects de datos extra
+const NONE = "__none__"
+
+function specSelectItems(spec: SpecField): MachineOption[] {
+  const options =
+    spec.kind === "select"
+      ? [...spec.options]
+      : [{ value: "true", label: "Sí" }, { value: "false", label: "No" }]
+
+  return [{ value: NONE, label: "Sin especificar" }, ...options]
+}
 
 //- El form no sabe de Server Actions ni de rutas: informa el resultado y listo
 export type ListingSubmitResult = { ok: true } | { ok: false; message: string }
@@ -93,6 +106,7 @@ export function ListingFormApp({
       year: "",
       hours: "",
       horsepower: "",
+      specs: {},
       price: "",
       description: "",
       country: defaultCountry ?? "",
@@ -106,6 +120,10 @@ export function ListingFormApp({
   const operation = useWatch({ control, name: "operation" })
   const rentPeriod = useWatch({ control, name: "rentPeriod" })
   const description = useWatch({ control, name: "description" })
+  const machineType = useWatch({ control, name: "machineType" })
+
+  //- Qué datos pide este tipo de máquina (horas, potencia y campos propios)
+  const profile = getSpecProfile(machineType)
 
   const isRent = operation === "RENT"
   const busy = formState.isSubmitting || done
@@ -215,11 +233,11 @@ export function ListingFormApp({
                     <ComboboxContent>
                       <ComboboxEmpty>No encontramos esa categoría.</ComboboxEmpty>
                       <ComboboxList>
-                        {(group: (typeof MACHINE_COMBO_GROUPS)[number]) => (
+                        {(group: MachineGroup) => (
                           <ComboboxGroup key={group.value} items={group.items}>
                             <ComboboxLabel>{group.value}</ComboboxLabel>
                             <ComboboxCollection>
-                              {(item: (typeof MACHINE_FLAT_ITEMS)[number]) => (
+                              {(item: MachineOption) => (
                                 <ComboboxItem key={item.value} value={item}>
                                   {item.label}
                                 </ComboboxItem>
@@ -289,46 +307,120 @@ export function ListingFormApp({
               )}
             />
 
-            <Controller
-              name="hours"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="hours">
-                    Horas de uso <span className="text-muted-foreground">(opcional)</span>
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="hours"
-                    inputMode="numeric"
-                    placeholder="3200"
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
+            {profile.hours && (
+              <Controller
+                name="hours"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="hours">
+                      {profile.hours?.label} <span className="text-muted-foreground">(opcional)</span>
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="hours"
+                      inputMode="numeric"
+                      placeholder="3200"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
 
-            <Controller
-              name="horsepower"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="horsepower">
-                    Potencia (HP) <span className="text-muted-foreground">(opcional)</span>
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="horsepower"
-                    inputMode="numeric"
-                    placeholder="155"
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
+            {profile.horsepower && (
+              <Controller
+                name="horsepower"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="horsepower">
+                      {profile.horsepower?.label} <span className="text-muted-foreground">(opcional)</span>
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="horsepower"
+                      inputMode="numeric"
+                      placeholder="155"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
           </div>
+
+          {/* Datos propios del tipo de máquina elegido */}
+          {profile.fields.length > 0 && (
+            <div className="grid gap-5 sm:grid-cols-3">
+              {profile.fields.map((key) => {
+                const spec: SpecField = SPEC_FIELDS[key]
+
+                return (
+                  <Controller
+                    key={key}
+                    name={`specs.${key}` as const}
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel htmlFor={`spec-${key}`}>
+                          {spec.label} <span className="text-muted-foreground">(opcional)</span>
+                        </FieldLabel>
+
+                        {spec.kind === "int" || spec.kind === "decimal" ? (
+                          <div className="relative">
+                            <Input
+                              id={`spec-${key}`}
+                              name={field.name}
+                              ref={field.ref}
+                              value={field.value ?? ""}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              inputMode={spec.kind === "int" ? "numeric" : "decimal"}
+                              placeholder={spec.placeholder}
+                              className={spec.unit ? "pr-14" : undefined}
+                              aria-invalid={fieldState.invalid}
+                            />
+                            {spec.unit && (
+                              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-muted-foreground">
+                                {spec.unit}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <Select
+                            items={specSelectItems(spec)}
+                            value={field.value || NONE}
+                            onValueChange={(value) => field.onChange(!value || value === NONE ? "" : value)}
+                          >
+                            <SelectTrigger
+                              id={`spec-${key}`}
+                              className="w-full"
+                              aria-invalid={fieldState.invalid}
+                              onBlur={field.onBlur}
+                            >
+                              <SelectValue placeholder="Sin especificar" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {specSelectItems(spec).map((item) => (
+                                <SelectItem key={item.value} value={item.value}>
+                                  {item.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+
+                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
+                )
+              })}
+            </div>
+          )}
         </FormSection>
 
         {/* Precio */}

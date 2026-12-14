@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar"
 import { CATALOG_CONDITIONS, CATALOG_OPERATIONS, } from "@/features/Nuqs/catalog/catalog-search-params"
 import { useCatalogFilters } from "@/features/Nuqs/catalog/use-catalog-filters"
+import { getSpecFieldsForTypes } from "@/features/constants/products/machine-specs.constant"
 import { CountrySwitcher } from "./CountrySwitcher"
 import { TypeFilter } from "./TypeFilter"
 import { FilterChip, FilterSection, NumberField, toggle } from "./Filter-atoms"
@@ -70,6 +71,37 @@ export function CatalogFilters() {
 
     const commitSearch = useCallback((q: string) => setF({ q, page: 1 }), [setF])
 
+    //- Datos extra de los tipos de máquina elegidos (horas de trilla, kilometraje, ancho...)
+    const specFields = getSpecFieldsForTypes(f.type)
+
+    //- "key:op:valor" → valor. Cada filtro guarda una sola entrada por clave y operación
+    const getSpec = (key: string, op: "min" | "max" | "eq") => {
+        const prefix = `${key}:${op}:`
+        const item = f.spec.find((entry) => entry.startsWith(prefix))
+        return item ? item.slice(prefix.length) : null
+    }
+
+    const setSpec = (key: string, op: "min" | "max" | "eq", value: string | null) => {
+        const prefix = `${key}:${op}:`
+        const rest = f.spec.filter((entry) => !entry.startsWith(prefix))
+        setF({ spec: value === null || value === "" ? rest : [...rest, `${prefix}${value}`], page: 1 })
+    }
+
+    const specNumber = (key: string, op: "min" | "max") => {
+        const value = getSpec(key, op)
+        return value === null ? null : Number(value)
+    }
+
+    //- Al cambiar de tipo, se quitan los filtros de datos extra que ya no corresponden
+    const changeType = (type: string[]) => {
+        const allowed = new Set<string>(getSpecFieldsForTypes(type).map(({ key }) => key))
+        setF({
+            type,
+            spec: f.spec.filter((entry) => allowed.has(entry.split(":")[0])),
+            page: 1,
+        })
+    }
+
     const activeCount =
         (f.q ? 1 : 0) +
         f.operation.length +
@@ -78,7 +110,8 @@ export function CatalogFilters() {
         (f.yearFrom !== null || f.yearTo !== null ? 1 : 0) +
         (f.minPrice !== null || f.maxPrice !== null ? 1 : 0) +
         (f.maxHours !== null ? 1 : 0) +
-        (f.minHorsepower !== null || f.maxHorsepower !== null ? 1 : 0)
+        (f.minHorsepower !== null || f.maxHorsepower !== null ? 1 : 0) +
+        f.spec.length
 
     //- Limpia todo menos el orden elegido
     const reset = () =>
@@ -94,6 +127,7 @@ export function CatalogFilters() {
             maxHours: null,
             minHorsepower: null,
             maxHorsepower: null,
+            spec: [],
             page: 1,
         })
 
@@ -162,10 +196,73 @@ export function CatalogFilters() {
                 </FilterSection>
 
                 <FilterSection index={2} title="Tipo de máquina" count={f.type.length} defaultOpen={!isMobile}>
-                    <TypeFilter selected={f.type} onChange={(type) => setF({ type, page: 1 })} />
+                    <TypeFilter selected={f.type} onChange={changeType} />
                 </FilterSection>
 
-                <FilterSection index={3} title="Condición" count={f.condition.length}>
+                {/* Solo aparece si los tipos elegidos tienen datos propios */}
+                {specFields.length > 0 && (
+                    <FilterSection index={3} title="Datos de la máquina" count={f.spec.length} defaultOpen>
+                        <div className="space-y-4">
+                            {specFields.map(({ key, field }) => (
+                                <div key={key} className="space-y-2">
+                                    <p className="text-xs font-medium text-white/70">{field.label}</p>
+
+                                    {(field.kind === "int" || field.kind === "decimal") && (
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <NumberField
+                                                label="Mínimo"
+                                                value={specNumber(key, "min")}
+                                                onCommit={(value) => setSpec(key, "min", value === null ? null : String(value))}
+                                                placeholder="0"
+                                                suffix={field.unit || undefined}
+                                                min={0}
+                                                max={field.max}
+                                            />
+                                            <NumberField
+                                                label="Máximo"
+                                                value={specNumber(key, "max")}
+                                                onCommit={(value) => setSpec(key, "max", value === null ? null : String(value))}
+                                                placeholder="Sin tope"
+                                                suffix={field.unit || undefined}
+                                                min={0}
+                                                max={field.max}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {field.kind === "select" && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {field.options.map((option) => {
+                                                const active = getSpec(key, "eq") === option.value
+
+                                                return (
+                                                    <FilterChip
+                                                        key={option.value}
+                                                        active={active}
+                                                        onClick={() => setSpec(key, "eq", active ? null : option.value)}
+                                                    >
+                                                        {option.label}
+                                                    </FilterChip>
+                                                )
+                                            })}
+                                        </div>
+                                    )}
+
+                                    {field.kind === "boolean" && (
+                                        <FilterChip
+                                            active={getSpec(key, "eq") === "true"}
+                                            onClick={() => setSpec(key, "eq", getSpec(key, "eq") === "true" ? null : "true")}
+                                        >
+                                            Con {field.label.toLowerCase()}
+                                        </FilterChip>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </FilterSection>
+                )}
+
+                <FilterSection index={4} title="Condición" count={f.condition.length}>
                     <div className="grid grid-cols-2 gap-2">
                         {CATALOG_CONDITIONS.map((condition) => (
                             <FilterChip
@@ -180,7 +277,7 @@ export function CatalogFilters() {
                     </div>
                 </FilterSection>
 
-                <FilterSection index={4} title="Año" count={f.yearFrom !== null || f.yearTo !== null ? 1 : 0}>
+                <FilterSection index={5} title="Año" count={f.yearFrom !== null || f.yearTo !== null ? 1 : 0}>
                     <div className="space-y-3">
                         <div className="flex flex-wrap gap-2">
                             {YEAR_PRESETS.map((year) => {
@@ -219,7 +316,7 @@ export function CatalogFilters() {
                     </div>
                 </FilterSection>
 
-                <FilterSection index={5} title="Precio (USD)" count={f.minPrice !== null || f.maxPrice !== null ? 1 : 0}>
+                <FilterSection index={6} title="Precio (USD)" count={f.minPrice !== null || f.maxPrice !== null ? 1 : 0}>
                     <div className="space-y-3">
 
                         <div className="grid grid-cols-2 gap-2">
@@ -245,7 +342,7 @@ export function CatalogFilters() {
                     </div>
                 </FilterSection>
 
-                <FilterSection index={6} title="Horas de uso" count={f.maxHours !== null ? 1 : 0}>
+                <FilterSection index={7} title="Horas de uso" count={f.maxHours !== null ? 1 : 0}>
                     <NumberField
                         label="Máximo"
                         value={f.maxHours}
@@ -258,7 +355,7 @@ export function CatalogFilters() {
                 </FilterSection>
 
                 <FilterSection
-                    index={7}
+                    index={8}
                     title="Potencia"
                     count={f.minHorsepower !== null || f.maxHorsepower !== null ? 1 : 0}
                 >

@@ -1,6 +1,6 @@
 import { OmitType, PartialType } from '@nestjs/mapped-types'
 import { RentPeriod } from '@prisma/client'
-import { ArrayMaxSize, IsArray, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator'
+import { ArrayMaxSize, IsArray, IsEnum, IsObject, IsOptional, IsString, MaxLength } from 'class-validator'
 import { CreateListingDto } from './create-listing.dto'
 import { MAX_LISTING_IMAGES } from 'src/common/constants/listing.constants'
 
@@ -19,4 +19,8 @@ export class UpdateListingDto extends PartialType(OmitType(CreateListingDto, ['r
     @IsString({ each: true })
     @MaxLength(40, { each: true })
     removeImageIds?: string[]
+
+    @IsOptional()
+    @IsObject({ message: 'Datos adicionales inválidos' })
+    specs?: Record<string, unknown>
 }

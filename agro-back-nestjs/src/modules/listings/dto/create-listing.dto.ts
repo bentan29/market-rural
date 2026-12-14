@@ -2,7 +2,7 @@ import { Transform, Type } from 'class-transformer'
 import {
     ArrayMaxSize,
     IsArray,
-    IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString,
+    IsEnum, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsPositive, IsString,
     Max, MaxLength, Min, MinLength, ValidateIf,
     ValidateNested,
 } from 'class-validator'
@@ -70,6 +70,10 @@ export class CreateListingDto {
     @Max(5_000, { message: 'Potencia inválida' })
     horsepower?: number
 
+    //- Datos extra según el tipo de máquina. Cada clave y rango se valida en el service (sanitizeSpecs)
+    @IsOptional()
+    @IsObject({ message: 'Datos adicionales inválidos' })
+    specs?: Record<string, unknown>
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
     @IsIn(SELLER_COUNTRIES, { message: 'País inválido' })
@@ -87,7 +91,7 @@ export class CreateListingDto {
 
     @trim()
     @IsString()
-    @MinLength(10, { message: 'Mínimo 20 caracteres' })
+    @MinLength(10, { message: 'Mínimo 10 caracteres' })
     @MaxLength(5000, { message: 'Máximo 5000 caracteres' })
     description: string
 
