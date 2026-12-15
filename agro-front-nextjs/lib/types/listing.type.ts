@@ -63,7 +63,7 @@ export type PublicListingDetail = Omit<ListingType, 'seller'> & {
     slug: string
     avatarUrl: string | null
     whatsapp: string
-    website: string | null
+    // website: string | null
     country: string
     location: string
   }

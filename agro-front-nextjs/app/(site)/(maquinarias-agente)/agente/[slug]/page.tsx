@@ -48,7 +48,7 @@ async function AgentContent({ params, searchParams }: Props) {
     name: seller.displayName,
     url: `${SITE_URL}/agente/${seller.slug}`,
     ...(seller.about && { description: seller.about.replace(/\s+/g, " ").slice(0, 300) }),
-    ...(seller.website && { sameAs: [seller.website] }),
+    // ...(seller.website && { sameAs: [seller.website] }),
     address: {
       "@type": "PostalAddress",
       addressLocality: seller.location,

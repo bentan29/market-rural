@@ -42,7 +42,7 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false }: Pro
             displayName: "",
             about: "",
             whatsapp: "",
-            website: "",
+            // website: "",
             country: "",
             location: "",
             ...defaultValues
@@ -245,7 +245,7 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false }: Pro
                     />
                 </div>
 
-                <Controller
+                {/* <Controller
                     name="website"
                     control={form.control}
                     render={({ field, fieldState }) => (
@@ -267,7 +267,7 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false }: Pro
                             {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                         </Field>
                     )}
-                />
+                /> */}
 
                 <Controller
                     name="about"

@@ -9,7 +9,7 @@ export type MySeller = {
     avatarUrl: string | null
     about: string | null
     whatsapp: string | null
-    website: string | null
+    // website: string | null
     country: string
     location: string
     createdAt: string

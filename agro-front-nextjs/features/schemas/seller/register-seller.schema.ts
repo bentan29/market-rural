@@ -28,7 +28,7 @@ export const sellerSchema = z.object({
         .min(1, "El WhatsApp es obligatorio")
         .regex(PHONE_REGEX, "WhatsApp inválido"),
 
-    website: optionalUrl,
+    // website: optionalUrl,
     country: z
         .string()
         .refine((v) => LIST_COUNTRIES.some((c) => c.value === v), "Elegí un país"),

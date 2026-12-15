@@ -18,7 +18,7 @@ function toPayload(values: SellerValues) {
     location: values.location,
     ...(values.about && { about: values.about }),
     ...(values.whatsapp && { whatsapp: values.whatsapp }),
-    ...(values.website && { website: values.website }),
+    // ...(values.website && { website: values.website }),
   }
 }
 

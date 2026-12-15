@@ -34,12 +34,12 @@ export class CreateSellerDto {
     @Matches(PHONE_REGEX, { message: 'WhatsApp inválido' })
     whatsapp?: string
 
-    @emptyToUndefined()
-    @trim()
-    @IsOptional()
-    @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Ingresá una URL válida (con https://)' })
-    @MaxLength(200)
-    website?: string
+    // @emptyToUndefined()
+    // @trim()
+    // @IsOptional()
+    // @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Ingresá una URL válida (con https://)' })
+    // @MaxLength(200)
+    // website?: string
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
     @IsIn(SELLER_COUNTRIES, { message: 'País inválido' })

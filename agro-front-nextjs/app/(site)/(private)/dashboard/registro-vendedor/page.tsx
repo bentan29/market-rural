@@ -23,7 +23,7 @@ async function SellerGate() {
               displayName: previous.displayName,
               about: previous.about ?? "",
               whatsapp: previous.whatsapp ?? "",
-              website: previous.website ?? "",
+              // website: previous.website ?? "",
               country: previous.country,
               location: previous.location,
             }

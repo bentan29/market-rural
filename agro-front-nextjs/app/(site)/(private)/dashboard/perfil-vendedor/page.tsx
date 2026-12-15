@@ -30,7 +30,7 @@ async function Content() {
                     displayName: seller.displayName,
                     about: seller.about ?? "",
                     whatsapp: seller.whatsapp ?? "",
-                    website: seller.website ?? "",
+                    // website: seller.website ?? "",
                     country: seller.country,
                     location: seller.location,
                 }}
