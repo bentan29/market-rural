@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import type { CatalogCountry } from "@/features/constants/catalog/countries"
 import { CatalogHeader } from "./CatalogHeader"
 import { CatalogResults } from "./CatalogResults"
+import { CatalogResultsSkeleton } from "../listings/CatalogResultsSkeleton"
 
 
 type Props = {
@@ -15,7 +16,7 @@ export function CatalogShell({ country, searchParams }: Props) {
             
             <CatalogHeader country={country} />
 
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-sm bg-muted" />}>
+            <Suspense fallback={<CatalogResultsSkeleton />}>
                 <CatalogResults
                     scope={{ country: country?.code ?? null }}
                     basePath={country ? `/maquinarias/${country.slug}` : "/maquinarias"}

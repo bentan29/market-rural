@@ -29,6 +29,7 @@ import { cloudinaryUrl } from "@/lib/cloudinary"
 import { formatPrice, PRICE_CURRENCY } from "@/features/helpers/format-price"
 import { ShareButton } from "@/features/components/global/share/ShareButton"
 import { cloudinaryFromPublicId } from "@/features/helpers/share"
+import { ListingDetailSkeleton } from "@/features/components/listing-details/ListingDetailSkeleton"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -339,7 +340,7 @@ async function ListingDetail({ params }: Props) {
 
 export default function MaquinariaPage(props: Props) {
     return (
-        <Suspense fallback={<div className="mx-auto h-96 max-w-7xl animate-pulse rounded-sm bg-muted" />}>
+        <Suspense fallback={<ListingDetailSkeleton />}>
             <ListingDetail {...props} />
         </Suspense>
     )

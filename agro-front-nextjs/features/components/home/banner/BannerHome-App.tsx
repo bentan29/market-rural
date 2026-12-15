@@ -18,8 +18,8 @@ const HERO_IMAGE = "/images/banner/banner2.png"
 const serialize = createSerializer(catalogParsers)
 
 const ACTIONS = [
-    { href: "/maquinarias", eyebrow: "Quiero comprar", title: "Catálogo de Maquinas", primary: true },
-    { href: "/vender", eyebrow: "Quiero vender", title: "Vender mi maquinaria", primary: false },
+    { href: "/maquinarias", eyebrow: "Quiero comprar", title: "Catálogo de Maquinas", short: "Catálogo", primary: true },
+    { href: "/vender", eyebrow: "Quiero vender", title: "Vender mi maquinaria", short: "Vender", primary: false },
 ] as const
 
 //- Atajos al catálogo ya filtrado. `satisfies` comprueba que cada value exista en MACHINE_GROUPS: si no, no compila
@@ -150,18 +150,20 @@ export const BannerHomeApp = () => {
                         ))}
 
                         <div className="border border-white/15 bg-teal-950/80 shadow-2xl shadow-black/50">
-                            <p className={cn(monoLabel, "flex items-center gap-3 border-b border-white/10 px-5 py-3")}>
-                                <span aria-hidden className="h-px w-6 bg-lime-400 " />
+                            {/* Solo en pantallas grandes */}
+                            <p className={cn(monoLabel, "hidden items-center gap-3 border-b border-white/10 px-5 py-3 lg:flex")}>
+                                <span aria-hidden className="h-px w-6 bg-lime-400" />
                                 Empezá acá
                             </p>
 
-                            <ul className="grid gap-3 p-4">
-                                {ACTIONS.map(({ href, eyebrow, title, primary }) => (
+                            {/* Celular: dos botones lado a lado. Pantallas grandes: apilados */}
+                            <ul className="grid grid-cols-2 gap-2 p-2 lg:grid-cols-1 lg:gap-3 lg:p-4">
+                                {ACTIONS.map(({ href, eyebrow, title, short, primary }) => (
                                     <li key={href}>
                                         <Link
                                             href={href}
                                             className={cn(
-                                                "group flex h-20 items-center justify-between gap-4 rounded-sm px-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-950",
+                                                "group flex h-14 items-center justify-center gap-3 rounded-sm px-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-950 sm:justify-between lg:h-20 lg:gap-4 lg:px-5",
                                                 primary
                                                     ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                                                     : "border border-white/25 text-white hover:bg-white/10",
@@ -170,20 +172,23 @@ export const BannerHomeApp = () => {
                                             <span className="space-y-0.5">
                                                 <span
                                                     className={cn(
-                                                        "block text-[10px] font-semibold uppercase tracking-[0.2em]",
+                                                        "hidden text-[10px] font-semibold uppercase tracking-[0.2em] lg:block",
                                                         primary ? "text-brand-foreground/70" : "text-lime-400",
                                                     )}
                                                 >
                                                     {eyebrow}
                                                 </span>
-                                                <span className="block text-lg font-bold leading-tight md:text-xl">{title}</span>
+                                                <span className="block text-base font-bold leading-tight lg:text-xl">
+                                                    <span className="lg:hidden">{short}</span>
+                                                    <span className="hidden lg:inline">{title}</span>
+                                                </span>
                                             </span>
 
                                             <HugeiconsIcon
                                                 icon={ArrowUpRight01Icon}
-                                                size={24}
+                                                size={22}
                                                 strokeWidth={1.8}
-                                                className="shrink-0"
+                                                className="hidden shrink-0 sm:block lg:size-6"
                                             />
                                         </Link>
                                     </li>

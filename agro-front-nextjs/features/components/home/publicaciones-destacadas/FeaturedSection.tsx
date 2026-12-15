@@ -14,7 +14,7 @@ const CATALOG_HREF = "/maquinarias"
 //- 8 = dos filas completas de 4 en escritorio (el backend admite hasta 12)
 const FEATURED_COUNT = 8
 
-const WRAPPER = "mx-auto w-full max-w-7xl px-6 py-14 md:px-16 md:py-20"
+const WRAPPER = "mx-auto w-full max-w-7xl px-6 py-8 md:px-16 md:py-15"
 
 const seeAll =
     "inline-flex h-10 items-center gap-2 rounded-sm border border-teal-900/25 bg-background px-4 text-sm font-semibold text-teal-950 outline-none transition-colors hover:bg-teal-950/5 focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -32,7 +32,7 @@ async function FeaturedItems() {
         if (listings.length === 0) return null
 
         return (
-            <section aria-labelledby="featured-title" className="border-y border-teal-900/10 bg-muted/40">
+            <section aria-labelledby="featured-title" className="border-y border-teal-900/10 bg-muted w-full">
                 <div className={WRAPPER}>
 
                     <header className="mb-10 flex flex-col gap-6 border-b border-teal-900/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
