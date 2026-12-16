@@ -15,11 +15,11 @@ import {
   RENT_PERIOD_LABEL,
   featuredLabel,
   formatDate,
-  formatPrice,
 } from "./listing-format"
 import { STATUS_CONFIG } from "./inputs-labels"
 import { ListingActions } from "./ListingActions"
 import { ListingThumb } from "./ListingThumb"
+import { priceLabel } from "@/features/helpers/listing-price"
 
 function StatusBadges({ listing }: { listing: ListingType }) {
   const status = STATUS_CONFIG[listing.status] ?? {
@@ -47,10 +47,16 @@ function StatusBadges({ listing }: { listing: ListingType }) {
 }
 
 function Price({ listing }: { listing: ListingType }) {
+  const hasPrice = listing.price !== null
+
   return (
     <>
-      {formatPrice(listing.price)}
-      {listing.operation === "RENT" && listing.rentPeriod && (
+      {hasPrice ? (
+        priceLabel(listing.price)
+      ) : (
+        <span className="text-sm font-semibold text-teal-900/60">{priceLabel(null)}</span>
+      )}
+      {listing.operation === "RENT" && listing.rentPeriod && hasPrice && (
         <span className="ml-1 text-xs font-medium text-teal-900/60">
           {RENT_PERIOD_LABEL[listing.rentPeriod]}
         </span>
@@ -160,7 +166,7 @@ export function MyListingsTable({ listings }: Props) {
                       publicId={listing.coverImageId}
                       className="size-16"
                     />
-                    
+
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-teal-950">{listing.title}</p>
                       <p className="truncate text-xs text-teal-900/60">

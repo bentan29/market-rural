@@ -4,13 +4,13 @@ import { Suspense } from "react"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { getAdminListing } from "@/features/actions/admin/listings/admin-listings.queries"
-import { formatPrice } from "@/features/helpers/format-price"
 
 import { cn } from "@/lib/utils"
 import { STATUS_BADGE } from "@/features/components/admin/listing/AdminListingsTable"
 import { ListingAdminActions } from "@/features/components/admin/listing/ListingAdminActions"
 import { ListingEditForm } from "@/features/components/admin/listing/ListingEditForm"
 import { LISTING_STATUS_LABEL } from "@/lib/interfaces/admin/admin-listing.interface"
+import { priceLabel } from "@/features/helpers/listing-price"
 
 const fmt = (date: string | null) =>
     date ? new Date(date).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" }) : "—"
@@ -55,7 +55,7 @@ async function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
                 <div className="space-y-1">
                     <h1 className="text-2xl font-bold">{listing.title}</h1>
                     <p className="text-sm text-muted-foreground">
-                        {formatPrice(listing.price)} · {listing.operation === "RENT" ? "Alquiler" : "Venta"} · {listing.location}
+                        {priceLabel(listing.price)} · {listing.operation === "RENT" ? "Alquiler" : "Venta"} · {listing.location}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
                         <Badge className={cn("rounded-sm font-semibold", STATUS_BADGE[listing.status])}>

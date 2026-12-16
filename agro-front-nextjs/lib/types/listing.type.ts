@@ -11,7 +11,7 @@ export type ListingType = {
   operation: 'SALE' | 'RENT'
   rentPeriod: 'DAY' | 'WEEK' | 'MONTH' | null
   condition: 'NEW' | 'USED'
-  price: number
+  price: number | null
   machineType: string
   horsepower: number | null
   featured: boolean //- True o false si la marcamos como featured "destacada"
@@ -41,7 +41,7 @@ export type ListingsResponse = {
 //- Lo que trae GET /listings/myListings/:id (todos los campos editables)
 export type MyListingDetail = ListingType & {
   horsepower: number | null
-  description: string
+  description: string | null
   images: {
     id: string;
     publicId: string;
@@ -52,7 +52,7 @@ export type MyListingDetail = ListingType & {
 
 
 export type PublicListingDetail = Omit<ListingType, 'seller'> & {
-  description: string
+  description: string | null
   images: {
     publicId: string;
     width: number;

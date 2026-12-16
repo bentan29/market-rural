@@ -26,10 +26,11 @@ import { JsonLd } from "@/features/components/seo/JsonLd"
 import { createMetadata } from "@/features/constants/site/seo"
 import { SITE_URL } from "@/features/constants/site/url"
 import { cloudinaryUrl } from "@/lib/cloudinary"
-import { formatPrice, PRICE_CURRENCY } from "@/features/helpers/format-price"
+import { PRICE_CURRENCY } from "@/features/helpers/format-price"
 import { ShareButton } from "@/features/components/global/share/ShareButton"
 import { cloudinaryFromPublicId } from "@/features/helpers/share"
 import { ListingDetailSkeleton } from "@/features/components/listing-details/ListingDetailSkeleton"
+import { priceLabel } from "@/features/helpers/listing-price"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const title = `${listing.title} en ${operation}${country ? ` en ${country.name}` : ""}`
 
     //- Empieza con lo que más busca la gente (qué es, para qué operación y dónde) y sigue con la descripción del vendedor
-    const description = `${getMachineLabel(listing.machineType)} en ${operation}, ${place}. ${listing.description}`
+    const description = `${getMachineLabel(listing.machineType)} en ${operation}, ${place}.${listing.description ? ` ${listing.description}` : ""}`
         .replace(/\s+/g, " ")
         .slice(0, 155)
         .trimEnd()
@@ -88,7 +89,8 @@ async function ListingDetail({ params }: Props) {
     const country = CATALOG_COUNTRIES.find((c) => c.code === listing.country)
     const category = getMachineLabel(listing.machineType)
 
-    const price = formatPrice(listing.price)
+    const hasPrice = listing.price !== null
+    const price = priceLabel(listing.price)
 
     const waText = `Hola ${seller.displayName}, vi "${listing.title}" en Corbench y me interesa.`
     const wa = seller.whatsapp ? whatsappUrl(seller.whatsapp, seller.country, waText) : null
@@ -138,7 +140,7 @@ async function ListingDetail({ params }: Props) {
         url,
         category,
         ...(images.length > 0 && { image: images }),
-        ...(listing.operation === "SALE" && {
+        ...(listing.operation === "SALE" && hasPrice && {
             offers: {
                 "@type": "Offer",
                 url,
@@ -249,7 +251,11 @@ async function ListingDetail({ params }: Props) {
                         <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                             Descripción
                         </h2>
-                        <p className="whitespace-pre-line leading-relaxed">{listing.description}</p>
+                        {listing.description ? (
+                            <p className="whitespace-pre-line leading-relaxed">{listing.description}</p>
+                        ) : (
+                            <p className="text-sm italic text-stone-400">Sin descripción</p>
+                        )}
                     </section>
                 </div>
 
@@ -264,7 +270,7 @@ async function ListingDetail({ params }: Props) {
                                     ? cloudinaryFromPublicId(listing.images[0].publicId, 1080, 1350)
                                     : undefined
                             }
-                            text={`*${listing.title}*\n${price}${listing.location ? ` · ${listing.location}` : ""}\nMirala en Corbench:`}
+                            text={`*${listing.title}*\n${hasPrice ? `${price}` : ""}${listing.location ? `${hasPrice ? " · " : ""}${listing.location}` : ""}\nMirala en Corbench:`}
                             className="w-full"
                         />
 
@@ -272,9 +278,9 @@ async function ListingDetail({ params }: Props) {
                             <p className="text-[10px] uppercase tracking-wide text-stone-500">
                                 {listing.operation === "RENT" ? "Alquiler" : "Precio"}
                             </p>
-                            <p className="text-3xl font-bold tabular-nums">
+                            <p className={hasPrice ? "text-3xl font-bold tabular-nums" : "text-2xl font-semibold text-stone-600"}>
                                 {price}
-                                {listing.operation === "RENT" && listing.rentPeriod && (
+                                {listing.operation === "RENT" && listing.rentPeriod && hasPrice && (
                                     <span className="ml-2 text-sm font-medium text-stone-500">
                                         {RENT_PERIOD_LABEL[listing.rentPeriod]}
                                     </span>

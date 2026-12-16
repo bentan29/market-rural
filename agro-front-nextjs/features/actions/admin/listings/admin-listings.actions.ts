@@ -21,8 +21,8 @@ export type AdminNewImage = {
 
 export type AdminListingUpdate = {
     title?: string
-    description?: string
-    price?: number
+    description?: string | null
+    price?: number | null
     location?: string
     country?: string
     year?: number

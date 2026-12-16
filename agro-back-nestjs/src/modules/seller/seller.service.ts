@@ -97,7 +97,6 @@ export class SellerService {
                     //- El formulario manda el estado completo: un opcional ausente significa "quitarlo"
                     about: dto.about ?? null,
                     whatsapp: dto.whatsapp ?? null,
-                    website: dto.website ?? null,
                     deletedAt: null,
                     subscription: {
                         upsert: {
@@ -143,7 +142,6 @@ export class SellerService {
                 avatarUrl: true,
                 about: true,
                 whatsapp: true,
-                website: true,
                 country: true,
                 location: true,
                 createdAt: true,
@@ -185,7 +183,6 @@ export class SellerService {
                     location: dto.location,
                     about: dto.about ?? null,
                     whatsapp: dto.whatsapp ?? null,
-                    website: dto.website ?? null,
                     ...(slug && { slug }),
                 },
                 select: {
@@ -194,7 +191,6 @@ export class SellerService {
                     avatarUrl: true,
                     about: true,
                     whatsapp: true,
-                    website: true,
                     country: true,
                     location: true,
                     createdAt: true,
@@ -218,7 +214,6 @@ export class SellerService {
                 displayName: true,
                 about: true,
                 whatsapp: true,
-                website: true,
                 country: true,
                 location: true,
                 deletedAt: true,
@@ -334,7 +329,6 @@ export class SellerService {
                 avatarUrl: true,
                 about: true,
                 whatsapp: true,
-                website: true,
                 country: true,
                 location: true,
                 createdAt: true,

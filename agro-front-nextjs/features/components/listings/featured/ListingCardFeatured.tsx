@@ -7,7 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Badge } from "@/components/ui/badge"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
 import { getMachineLabel } from "@/features/constants/products/type-machine.constant"
-import { formatPrice } from "@/features/helpers/format-price"
+import { priceLabel } from "@/features/helpers/listing-price"
 import { listingSummary } from "@/features/helpers/listing-summary"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
 import type { ListingType } from "@/lib/types/listing.type"
@@ -92,9 +92,14 @@ export function ListingCardFeatured({ listing }: { listing: ListingType }) {
 
                 <div className="flex items-end justify-between gap-3 border-t border-dashed border-stone-200 pt-3">
                     <div className="min-w-0">
-                        <p className="truncate text-2xl font-bold leading-none tracking-tight tabular-nums">
-                            {formatPrice(price)}
-                            {operation === "RENT" && rentPeriod && (
+                        <p
+                            className={cn(
+                                "truncate font-bold leading-none tracking-tight tabular-nums",
+                                price === null ? "text-lg text-stone-600" : "text-2xl",
+                            )}
+                        >
+                            {priceLabel(price)}
+                            {operation === "RENT" && rentPeriod && price !== null && (
                                 <span className="ml-1 text-xs font-medium text-stone-500">{RENT_PERIOD[rentPeriod]}</span>
                             )}
                         </p>

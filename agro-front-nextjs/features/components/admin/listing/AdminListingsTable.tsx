@@ -2,10 +2,10 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { formatPrice } from "@/features/helpers/format-price"
 import { cn } from "@/lib/utils"
 import { AdminListingStatus, AdminListingRow, LISTING_STATUS_LABEL } from "@/lib/interfaces/admin/admin-listing.interface"
 import { ListingThumb } from "../../dashboard/listings/table/ListingThumb"
+import { priceLabel } from "@/features/helpers/listing-price"
 
 export const STATUS_BADGE: Record<AdminListingStatus, string> = {
     PUBLISHED: "border-0 bg-emerald-600 text-white",
@@ -60,7 +60,7 @@ export function AdminListingsTable({ listings }: { listings: AdminListingRow[] }
                             </TableCell>
 
                             <TableCell className="whitespace-nowrap text-sm font-medium tabular-nums">
-                                {formatPrice(listing.price)}
+                                {priceLabel(listing.price)}
                             </TableCell>
 
                             <TableCell>

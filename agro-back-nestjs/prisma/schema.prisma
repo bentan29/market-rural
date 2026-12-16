@@ -103,7 +103,7 @@ model Listing {
   operation   ListingOperation
   rentPeriod  RentPeriod?
   condition   MachineCondition
-  price       Decimal          @db.Decimal(12, 2)
+  price       Decimal?          @db.Decimal(12, 2)
   machineType String
   year        Int
   hours       Int?
@@ -113,7 +113,7 @@ model Listing {
 
   location      String
   country       String?
-  description   String
+  description   String?
   featuredUntil DateTime? //cuando vence el destacado, asi lo vamos a usar const isFeatured = listing.featuredUntil != null && listing.featuredUntil > new Date()
 
   status ListingStatus @default(DRAFT)

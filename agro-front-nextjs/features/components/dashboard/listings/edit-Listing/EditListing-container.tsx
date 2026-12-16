@@ -27,8 +27,8 @@ export function EditListingContainer({ listingId, listing }: Props) {
         hours: listing.hours?.toString() ?? "",
         horsepower: listing.horsepower?.toString() ?? "",
         specs: specsToFormValues(listing.specs),
-        price: String(listing.price),
-        description: listing.description,
+        price: listing.price === null ? "" : String(listing.price),
+        description: listing.description ?? "",
         country: listing.country ?? "",
         location: listing.location,
     }

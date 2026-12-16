@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 import { ButtonFavorite } from "./Button-Favorite"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
-import { formatPrice } from "@/features/helpers/format-price"
+import { priceLabel } from "@/features/helpers/listing-price"
 
 const conditionLabel = {
     NEW: "Nueva",
@@ -88,7 +88,8 @@ export function ListingCard({ listing }: Props) {
         machineType, year, hours, horsepower, location, featured, coverImageId, seller,
     } = listing
 
-    const formattedPrice = formatPrice(price)
+    
+    const formattedPrice = priceLabel(price)
 
     //- Qué datos muestra la ficha depende del tipo de máquina
     const profile = getSpecProfile(machineType)
@@ -278,7 +279,7 @@ export function ListingCard({ listing }: Props) {
                             {operation === "RENT" ? "Precio de alquiler" : "Precio de venta"}
                         </p>
 
-                        <p className="truncate text-xl font-bold leading-tight tracking-tight tabular-nums">
+                        <p className={cn("truncate font-bold leading-tight tracking-tight tabular-nums", price === null ? "text-base text-stone-600" : "text-xl")}>
                             {formattedPrice}
 
                             {operation === "RENT" && rentPeriod && (

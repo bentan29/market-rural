@@ -90,8 +90,8 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
     const [photos, setPhotos] = useState<NewPhoto[]>([])
     const [form, setForm] = useState({
         title: listing.title,
-        description: listing.description,
-        price: String(listing.price),
+        description: listing.description ?? "",
+        price: listing.price === null ? "" : String(listing.price),
         location: listing.location,
         country: listing.country ?? "",
         year: String(listing.year),
@@ -186,8 +186,9 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
         //- Solo viaja lo que cambió
         const body: AdminListingUpdate = {}
         if (form.title.trim() !== listing.title) body.title = form.title.trim()
-        if (form.description.trim() !== listing.description) body.description = form.description.trim()
-        if (Number(form.price) !== listing.price) body.price = Number(form.price)
+        const description = form.description.trim()
+        if (description !== (listing.description ?? "")) body.description = description || null
+        if (toNumber(form.price) !== listing.price) body.price = toNumber(form.price)
         if (form.location.trim() !== listing.location) body.location = form.location.trim()
         if (form.country && form.country !== listing.country) body.country = form.country
         if (Number(form.year) !== listing.year) body.year = Number(form.year)
@@ -237,8 +238,8 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
         photos.length > 0 ||
         specsChanged ||
         form.title.trim() !== listing.title ||
-        form.description.trim() !== listing.description ||
-        Number(form.price) !== listing.price ||
+        form.description.trim() !== (listing.description ?? "") ||
+        toNumber(form.price) !== listing.price ||
         form.location.trim() !== listing.location ||
         (form.country !== "" && form.country !== listing.country) ||
         Number(form.year) !== listing.year ||
@@ -259,8 +260,8 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
                 </label>
 
                 <label className="space-y-1.5 text-sm font-medium">
-                    Precio (USD)
-                    <input className={field} type="number" min={0} step="0.01" value={form.price} onChange={set("price")} />
+                    Precio (USD, opcional)
+                    <input className={field} type="number" min={0} step="0.01" value={form.price} onChange={set("price")} placeholder="A consultar" />
                 </label>
 
                 <label className="space-y-1.5 text-sm font-medium">
@@ -337,12 +338,13 @@ export function ListingEditForm({ listing }: { listing: AdminListingDetail }) {
                 </label>
 
                 <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-                    Descripción
+                    Descripción (opcional)
                     <textarea
                         className={cn(field, "min-h-40 py-2")}
                         value={form.description}
                         onChange={set("description")}
                         maxLength={5000}
+                        placeholder="Sin descripción"
                     />
                 </label>
             </div>

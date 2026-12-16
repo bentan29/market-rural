@@ -23,7 +23,7 @@ export type AdminListingRow = {
     operation: "SALE" | "RENT"
     rentPeriod: "DAY" | "WEEK" | "MONTH" | null
     condition: "NEW" | "USED"
-    price: number
+    price: number | null
     machineType: string
     year: number
     location: string
@@ -53,7 +53,7 @@ export type AdminListingDetail = Omit<AdminListingRow, "coverImageId" | "seller"
     hours: number | null
     horsepower: number | null
     specs: AdminListingSpecs | null
-    description: string
+    description: string | null
     featuredUntil: string | null
     updatedAt: string
     images: { id: string; publicId: string; width: number; height: number }[]

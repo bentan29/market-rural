@@ -16,8 +16,8 @@ import { sanitizeSpecs, specFilters } from 'src/common/utils/specs.util';
 //* Ordenamiento
 const ORDER_BY: Record<ListingsSort, Prisma.ListingOrderByWithRelationInput[]> = {
     newest: [{ createdAt: 'desc' }],
-    price_asc: [{ price: 'asc' }, { createdAt: 'desc' }],
-    price_desc: [{ price: 'desc' }, { createdAt: 'desc' }],
+    price_asc: [{ price: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
+    price_desc: [{ price: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
     year_asc: [{ year: 'asc' }, { createdAt: 'desc' }],
     year_desc: [{ year: 'desc' }, { createdAt: 'desc' }],
 }
@@ -187,7 +187,7 @@ export class ListingsService {
             items: items.map(({ featuredUntil, price, images, ...listing }) => {
                 return {
                     ...listing,
-                    price: Number(price),
+                    price: price === null ? null : Number(price),
                     featured: isFeatured(featuredUntil, now),
                     coverImageId: images[0]?.publicId ?? null,
                 }
@@ -312,7 +312,7 @@ export class ListingsService {
 
         return {
             ...rest,
-            price: Number(price),
+            price: price === null ? null : Number(price),
             featured,
             featuredUntil: featured ? featuredUntil : null
         }
@@ -614,7 +614,7 @@ export class ListingsService {
 
         return {
             ...rest,
-            price: Number(price),
+            price: price === null ? null : Number(price),
             featured: isFeatured(featuredUntil, now),
         }
     }

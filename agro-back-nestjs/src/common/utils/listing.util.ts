@@ -51,7 +51,7 @@ type ListingCardRow = Prisma.ListingGetPayload<{ select: typeof LISTING_CARD_SEL
 export function toListingCard({ featuredUntil, price, images, ...listing }: ListingCardRow, now = new Date()) {
     return {
         ...listing,
-        price: Number(price),
+        price: price === null ? null : Number(price),
         featured: isFeatured(featuredUntil, now),
         coverImageId: images[0]?.publicId ?? null,
     }

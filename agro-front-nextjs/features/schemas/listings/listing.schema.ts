@@ -72,6 +72,20 @@ const requiredPrice = () =>
     return Number(value.replace(",", "."))
   })
 
+//- Opcional: vacío = sin precio (se muestra "Precio a consultar"). Hasta 2 decimales, sin puntos de miles
+const optionalPrice = () =>
+  z.string().trim().transform((value, ctx) => {
+    if (value === "") return null
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(value)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Solo números, hasta 2 decimales y sin puntos de miles (ej: 78500)",
+      })
+      return z.NEVER
+    }
+    return Number(value.replace(",", "."))
+  })
+
 export const listingFormSchema = z
   .object({
     operation: z.enum(OPERATIONS),
@@ -97,17 +111,19 @@ export const listingFormSchema = z
     ),
     //- Datos extra según el tipo de máquina: viven como texto y se validan abajo
     specs: z.record(z.string(), z.string()).default({}),
-    price: requiredPrice().pipe(
+    price: optionalPrice().pipe(
       z
         .number()
         .positive("Ingresá un precio mayor a 0")
-        .max(9_999_999_999.99, "El precio es demasiado alto"),
+        .max(9_999_999_999.99, "El precio es demasiado alto")
+        .nullable(),
     ),
     description: z
       .string()
       .trim()
-      .min(10, "Mínimo 10 caracteres")
-      .max(5000, "Máximo 5000 caracteres"),
+      .max(5000, "Máximo 5000 caracteres")
+      .transform((value) => (value === "" ? null : value))
+      .pipe(z.string().min(10, "Mínimo 10 caracteres").nullable()),
     country: z.string().refine((value) => COUNTRY_SET.has(value), { message: "Elegí el país" }),
     location: z.string().trim().min(2, "Ingresá la ubicación").max(120, "Máximo 120 caracteres"),
   })

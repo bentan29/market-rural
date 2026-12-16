@@ -79,7 +79,8 @@ export class CreateListingDto {
     @IsIn(SELLER_COUNTRIES, { message: 'País inválido' })
     country: string
 
-    //- Decimal(12,2): hasta 9.999.999.999,99 y 2 decimales
+    //- Opcional: sin precio se muestra "Precio a consultar". Decimal(12,2): hasta 9.999.999.999,99 y 2 decimales
+    @IsOptional()
     @Type(() => Number)
     @IsNumber(
         { allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 },
@@ -87,13 +88,19 @@ export class CreateListingDto {
     )
     @IsPositive({ message: 'El precio debe ser mayor a 0' })
     @Max(9_999_999_999.99, { message: 'El precio es demasiado alto' })
-    price: number
+    price?: number | null
 
-    @trim()
+    //- Opcional: vacío = sin descripción
+    @IsOptional()
+    @Transform(({ value }) => {
+        if (typeof value !== 'string') return value
+        const text = value.trim()
+        return text === '' ? null : text
+    })
     @IsString()
     @MinLength(10, { message: 'Mínimo 10 caracteres' })
     @MaxLength(5000, { message: 'Máximo 5000 caracteres' })
-    description: string
+    description?: string | null
 
     @trim()
     @IsString()

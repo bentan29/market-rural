@@ -432,7 +432,8 @@ export function ListingFormApp({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="price">
-                  {isRent ? "Precio de alquiler" : "Precio de venta"}
+                  {isRent ? "Precio de alquiler" : "Precio de venta"}{" "}
+                  <span className="text-muted-foreground">(opcional)</span>
                 </FieldLabel>
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-muted-foreground">
@@ -448,7 +449,7 @@ export function ListingFormApp({
                   />
                 </div>
                 <FieldDescription>
-                  Precio en dólares estadounidenses (USD){isRent && rentPeriod ? ` · Por ${RENT_PERIOD_UNIT[rentPeriod]}` : ""}
+                  En dólares (USD){isRent && rentPeriod ? ` · Por ${RENT_PERIOD_UNIT[rentPeriod]}` : ""}. Si lo dejás vacío, se mostrará «Precio a consultar».
                 </FieldDescription>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
@@ -467,7 +468,7 @@ export function ListingFormApp({
             control={control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="description">Descripción</FieldLabel>
+                <FieldLabel htmlFor="description">Descripción<span className="text-muted-foreground">(opcional)</span></FieldLabel>
                 <Textarea
                   {...field}
                   id="description"

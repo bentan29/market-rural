@@ -21,6 +21,8 @@ export async function updateListingAction(
         ),
         hours: values.hours ?? null,
         horsepower: values.horsepower ?? null,
+        price: values.price ?? null,
+        description: values.description ?? null,
     }
 
     try {

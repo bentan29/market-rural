@@ -6,7 +6,7 @@ import { CrownIcon, Location01Icon, TractorIcon } from "@hugeicons/core-free-ico
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Badge } from "@/components/ui/badge"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
-import { formatPrice } from "@/features/helpers/format-price"
+import { priceLabel } from "@/features/helpers/listing-price"
 import { listingSummary } from "@/features/helpers/listing-summary"
 import { cloudinaryCardLoader } from "@/lib/cloudinary"
 import type { ListingType } from "@/lib/types/listing.type"
@@ -73,9 +73,14 @@ export function ListingCardCompact({ listing }: { listing: ListingType }) {
                     {title}
                 </h3>
 
-                <p className="truncate text-lg font-bold tabular-nums tracking-tight">
-                    {formatPrice(price)}
-                    {operation === "RENT" && rentPeriod && (
+                <p
+                    className={cn(
+                        "truncate font-bold tabular-nums tracking-tight",
+                        price === null ? "text-sm text-stone-600" : "text-lg",
+                    )}
+                >
+                    {priceLabel(price)}
+                    {operation === "RENT" && rentPeriod && price !== null && (
                         <span className="ml-1 text-xs font-medium text-stone-500">{RENT_PERIOD[rentPeriod]}</span>
                     )}
                 </p>
