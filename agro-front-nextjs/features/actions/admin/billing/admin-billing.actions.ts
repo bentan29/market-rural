@@ -9,6 +9,7 @@ export type PlanInput = {
     price: number
     maxListings: number
     maxFeatured: number
+    allowsBanner: boolean
     features: string[]
     isActive: boolean
 }

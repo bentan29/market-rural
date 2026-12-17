@@ -47,6 +47,8 @@ export type AdminUserDetail = {
         country: string
         location: string
         whatsapp: string | null
+        logoPublicId: string | null
+        bannerPublicId: string | null
         deletedAt: string | null
         listings: number
         subscription: {

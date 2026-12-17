@@ -31,6 +31,7 @@ import { ShareButton } from "@/features/components/global/share/ShareButton"
 import { cloudinaryFromPublicId } from "@/features/helpers/share"
 import { ListingDetailSkeleton } from "@/features/components/listing-details/ListingDetailSkeleton"
 import { priceLabel } from "@/features/helpers/listing-price"
+import { SellerAvatar } from "@/features/components/listing-details/SellerAvatar"
 
 
 const SLUG_REGEX = /^[a-z0-9-]{1,120}$/
@@ -289,14 +290,22 @@ async function ListingDetail({ params }: Props) {
                         </div>
 
                         <div className="border-t border-dashed border-stone-200 pt-4">
-                            <p className="text-[10px] uppercase tracking-wide text-stone-500">Publicado por</p>
-                            <Link
-                                href={`/agente/${seller.slug}`}
-                                className="font-semibold underline-offset-4 hover:underline"
-                            >
-                                {seller.displayName}
-                            </Link>
-                            <p className="text-sm text-stone-500">{seller.location}</p>
+                            <p className="mb-2 text-[10px] uppercase tracking-wide text-stone-500">Publicado por</p>
+                            <div className="flex items-center gap-3">
+                                <SellerAvatar
+                                    name={seller.displayName}
+                                    logoPublicId={seller.logoPublicId}
+                                />
+                                <div className="min-w-0">
+                                    <Link
+                                        href={`/agente/${seller.slug}`}
+                                        className="block truncate font-semibold underline-offset-4 hover:underline"
+                                    >
+                                        {seller.displayName}
+                                    </Link>
+                                    <p className="truncate text-sm text-stone-500">{seller.location}</p>
+                                </div>
+                            </div>
                         </div>
 
                         {(wa || tel) && (

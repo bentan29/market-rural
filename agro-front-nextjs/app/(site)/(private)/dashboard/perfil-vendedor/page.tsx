@@ -34,6 +34,11 @@ async function Content() {
                     country: seller.country,
                     location: seller.location,
                 }}
+                images={{
+                    logoPublicId: seller.logoPublicId,
+                    bannerPublicId: seller.bannerPublicId,
+                    canUseBanner: seller.canUseBanner,
+                }}
             />
         </div>
     )

@@ -1,10 +1,15 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '@nestjs/passport'
 import { AdminGuard } from 'src/core/guards/admin.guard'
 import { GetUser } from 'src/core/decorators/get-user.decorator' // ← ajustá la ruta si tu GetUser está en otro archivo
 import { AdminUsersQueryDto } from './dto/admin-users-query.dto'
 import { SetUserActiveDto, UpdateAdminUserDto } from './dto/update-admin-user.dto'
 import { AdminUsersService } from './admin.users.service'
+
+enum SellerImageKind {
+    logo = 'logo',
+    banner = 'banner',
+}
 
 @Controller('admin/users')
 @UseGuards(AuthGuard(), AdminGuard)
@@ -52,5 +57,14 @@ export class AdminUsersController {
     @HttpCode(200)
     revokeSessions(@Param('id', ParseUUIDPipe) id: string) {
         return this.service.revokeSessions(id)
+    }
+
+    //- Moderación: quita el logo o el banner del vendedor
+    @Delete(':id/seller-images/:kind')
+    removeSellerImage(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Param('kind', new ParseEnumPipe(SellerImageKind)) kind: SellerImageKind,
+    ) {
+        return this.service.removeSellerImage(id, kind)
     }
 }

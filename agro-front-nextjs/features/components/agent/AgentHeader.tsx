@@ -1,10 +1,12 @@
+"use client"
+
 import Image from "next/image"
 import { CATALOG_COUNTRIES } from "@/features/constants/catalog/countries"
 
 import type { PublicSeller } from "@/lib/types/seller.type"
 import { telUrl, whatsappUrl } from "@/features/helpers/contact-phone"
 import { ShareButton } from "../global/share/ShareButton"
-import { cloudinaryCardLoader } from "@/lib/cloudinary"
+import { cloudinaryBannerLoader, cloudinaryLogoLoader, cloudinaryUrl } from "@/lib/cloudinary"
 
 const initials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "?"
@@ -32,7 +34,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
         {seller.bannerPublicId ? (
           <>
             <Image
-              loader={cloudinaryCardLoader}
+              loader={cloudinaryBannerLoader}
               src={seller.bannerPublicId}
               alt=""
               fill
@@ -60,18 +62,19 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
 
           {/* Logo + nombre */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="relative -mt-12 size-24 shrink-0 overflow-hidden rounded-sm border-4 border-white bg-brand shadow-sm md:-mt-14 md:size-28">
+            <div
+              className={`relative -mt-12 size-24 shrink-0 overflow-hidden rounded-sm border-4 border-white shadow-sm md:-mt-14 md:size-28 ${seller.logoPublicId ? "bg-white" : "bg-brand"
+                }`}
+            >
               {seller.logoPublicId ? (
                 <Image
-                  loader={cloudinaryCardLoader}
+                  loader={cloudinaryLogoLoader}
                   src={seller.logoPublicId}
                   alt={seller.displayName}
                   fill
                   sizes="112px"
-                  className="object-cover"
+                  className="object-contain"
                 />
-              ) : seller.avatarUrl ? (
-                <Image src={seller.avatarUrl} alt={seller.displayName} fill sizes="112px" className="object-cover" />
               ) : (
                 <span className="grid size-full place-items-center text-3xl font-bold text-brand-foreground">
                   {initials(seller.displayName)}
@@ -107,20 +110,10 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
                 Llamar
               </a>
             )}
-            {/* {seller.website && (
-              <a
-                href={seller.website}
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-                className={buttonOutline}
-              >
-                Sitio web
-              </a>
-            )} */}
 
             <ShareButton
               path={`/agente/${seller.slug}`}
-              imageUrl={seller.avatarUrl ?? undefined}
+              imageUrl={seller.logoPublicId ? cloudinaryUrl(seller.logoPublicId) : undefined}
               text={`${seller.displayName} en Corbench`}
               variant="light"
               align="left"

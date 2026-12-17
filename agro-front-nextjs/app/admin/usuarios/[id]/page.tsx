@@ -9,6 +9,7 @@ import { UserAdminActions } from "@/features/components/admin/users/UserAdminAct
 import { UserEditForm } from "@/features/components/admin/users/UserEditForm"
 import { cn } from "@/lib/utils"
 import { PauseSellerListingsButton } from "@/features/components/admin/users/PauseSellerListingsButton"
+import { SellerImagesAdmin } from "@/features/components/admin/users/SellerImagesAdmin"
 
 const fmt = (date: string | null) =>
     date ? new Date(date).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" }) : "—"
@@ -113,6 +114,11 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
                                     <Row label="Vence" value={fmt(user.seller.subscription.expiresAt)} />
                                 </>
                             )}
+                            <SellerImagesAdmin
+                                userId={user.id}
+                                logoPublicId={user.seller.logoPublicId}
+                                bannerPublicId={user.seller.bannerPublicId}
+                            />
                             <div className="flex flex-wrap gap-2 pt-3">
                                 <Link
                                     href={`/admin/publicaciones?seller=${user.seller.id}`}

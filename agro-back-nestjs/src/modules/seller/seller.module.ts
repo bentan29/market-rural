@@ -4,6 +4,7 @@ import { SellerController } from './seller.controller';
 import { PrismaModule } from 'src/core/prisma/prisma.service';
 import { PassportModule } from '@nestjs/passport';
 import { SubscriptionModule } from '../subscription/subscription.module';
+import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 
 @Module({
   imports: [
@@ -17,6 +18,8 @@ import { SubscriptionModule } from '../subscription/subscription.module';
       defaultStrategy: 'jwt',
       session: false //- le dice a Passport que no guarde al usuario en una sesión del servidor (cookie + req.session) después de autenticarlo.
     }),
+
+    CloudinaryModule
 
   ],
   controllers: [SellerController],

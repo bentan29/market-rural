@@ -6,13 +6,16 @@ import { readJson } from "@/lib/http/response"
 export type MySeller = {
     displayName: string
     slug: string
-    avatarUrl: string | null
+    logoPublicId: string | null
+    bannerPublicId: string | null
     about: string | null
     whatsapp: string | null
     // website: string | null
     country: string
     location: string
     createdAt: string
+    //- Su plan permite banner y la suscripción está vigente
+    canUseBanner: boolean
 }
 
 //- null si no es vendedor activo

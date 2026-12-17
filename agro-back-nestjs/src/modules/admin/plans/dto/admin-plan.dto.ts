@@ -32,6 +32,11 @@ export class CreatePlanDto {
     @Max(100_000)
     maxFeatured: number
 
+    //- Permite subir banner al perfil público
+    @IsOptional()
+    @IsBoolean()
+    allowsBanner?: boolean
+
     @IsArray()
     @ArrayMaxSize(20, { message: 'Máximo 20 características' })
     @IsString({ each: true })

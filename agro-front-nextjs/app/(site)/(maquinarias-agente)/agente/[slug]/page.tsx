@@ -7,6 +7,7 @@ import { JsonLd } from "@/features/components/seo/JsonLd"
 import { getPublicSeller } from "@/features/actions/public/seller/get-public-seller"
 import { createMetadata } from "@/features/constants/site/seo"
 import { SITE_URL } from "@/features/constants/site/url"
+import { cloudinaryUrl } from "@/lib/cloudinary"
 
 
 //- Mismo formato que genera el backend: evita pedirle a Nest un slug imposible
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
       `Mirá las máquinas publicadas por ${seller.displayName} en ${seller.location}.`,
     //- Una sola URL canónica por agente, aunque lleguen visitas con filtros o ?page=
     path: `/agente/${seller.slug}`,
+    image: seller.logoPublicId ? cloudinaryUrl(seller.logoPublicId) : undefined,
   })
 }
 
@@ -47,8 +49,8 @@ async function AgentContent({ params, searchParams }: Props) {
     "@type": "Organization",
     name: seller.displayName,
     url: `${SITE_URL}/agente/${seller.slug}`,
+    ...(seller.logoPublicId && { logo: cloudinaryUrl(seller.logoPublicId) }),
     ...(seller.about && { description: seller.about.replace(/\s+/g, " ").slice(0, 300) }),
-    // ...(seller.website && { sameAs: [seller.website] }),
     address: {
       "@type": "PostalAddress",
       addressLocality: seller.location,

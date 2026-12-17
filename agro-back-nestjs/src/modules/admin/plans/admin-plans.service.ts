@@ -9,6 +9,7 @@ const PLAN_SELECT = {
     price: true,
     maxListings: true,
     maxFeatured: true,
+    allowsBanner: true,
     features: true,
     isActive: true,
     createdAt: true,

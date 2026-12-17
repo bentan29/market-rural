@@ -1,18 +1,52 @@
 import {
-    ConflictException, Injectable, InternalServerErrorException, NotFoundException,
+    BadRequestException, ConflictException, ForbiddenException, Injectable,
+    InternalServerErrorException, NotFoundException,
 } from '@nestjs/common'
 import { ListingStatus, Prisma, Role, SubscriptionStatus } from '@prisma/client'
 import { uniqueSlug } from 'src/common/utils/slug.util'
 import { CreateSellerDto } from './dto/create-seller.dto'
+import { UpdateSellerImagesDto } from './dto/seller-images.dto'
 import { PrismaService } from 'src/core/prisma/prisma.module'
 import { DEFAULT_SELLER_PLAN } from 'src/common/constants/plans-name.constants'
 import { publicListingWhere } from 'src/common/utils/listing.util'
 import { isSubscriptionActive } from 'src/common/utils/suscription.util'
+import { CloudinaryService, type ProfileImageKind } from '../cloudinary/cloudinary.service'
+
+//- Perfil del vendedor (con lo mínimo de la suscripción para saber si su plan permite banner)
+const MINE_SELECT = {
+    displayName: true,
+    slug: true,
+    logoPublicId: true,
+    bannerPublicId: true,
+    about: true,
+    whatsapp: true,
+    country: true,
+    location: true,
+    createdAt: true,
+    subscription: {
+        select: { status: true, expiresAt: true, plan: { select: { allowsBanner: true } } },
+    },
+} satisfies Prisma.SellerSelect
+
+type BannerSubscription = {
+    status: SubscriptionStatus
+    expiresAt: Date | null
+    plan: { allowsBanner: boolean }
+} | null
+
+//- ¿Suscripción vigente y plan con banner?
+const canUseBanner = (sub: BannerSubscription) =>
+    !!sub && isSubscriptionActive(sub) && sub.plan.allowsBanner
+
+function toMine({ subscription, ...profile }: Prisma.SellerGetPayload<{ select: typeof MINE_SELECT }>) {
+    return { ...profile, canUseBanner: canUseBanner(subscription) }
+}
 
 @Injectable()
 export class SellerService {
     constructor(
         private readonly prismaClient: PrismaService,
+        private readonly cloudinary: CloudinaryService,
     ) { }
 
     //! ================ Rutas privadas ================
@@ -136,19 +170,10 @@ export class SellerService {
     async findMine(sellerId: string) {
         const seller = await this.prismaClient.seller.findUnique({
             where: { id: sellerId },
-            select: {
-                displayName: true,
-                slug: true,
-                avatarUrl: true,
-                about: true,
-                whatsapp: true,
-                country: true,
-                location: true,
-                createdAt: true,
-            },
+            select: MINE_SELECT,
         })
         if (!seller) throw new NotFoundException('Todavía no tenés perfil de vendedor')
-        return seller
+        return toMine(seller)
     }
 
 
@@ -175,7 +200,7 @@ export class SellerService {
                 })
                 : undefined
 
-            return await this.prismaClient.seller.update({
+            const seller = await this.prismaClient.seller.update({
                 where: { id: sellerId },
                 data: {
                     displayName: dto.displayName,
@@ -185,23 +210,102 @@ export class SellerService {
                     whatsapp: dto.whatsapp ?? null,
                     ...(slug && { slug }),
                 },
-                select: {
-                    displayName: true,
-                    slug: true,
-                    avatarUrl: true,
-                    about: true,
-                    whatsapp: true,
-                    country: true,
-                    location: true,
-                    createdAt: true,
-                },
+                select: MINE_SELECT,
             })
+            return toMine(seller)
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
                 throw new ConflictException('Ese nombre ya está en uso. Probá con otro.')
             }
             throw error
         }
+    }
+
+
+    //? --- Firma para subir el logo o el banner directo a Cloudinary
+    async signImage(sellerId: string, kind: ProfileImageKind) {
+        if (kind === 'banner') {
+            const sub = await this.getBannerSubscription(sellerId)
+            if (!canUseBanner(sub)) throw new ForbiddenException('Tu plan no incluye banner en el perfil')
+        }
+        return this.cloudinary.signProfileUpload(sellerId, kind)
+    }
+
+
+    //? --- Guardar el logo y/o el banner. undefined = no se toca · null = se quita · objeto = se reemplaza
+    async updateImages(sellerId: string, dto: UpdateSellerImagesDto) {
+        const current = await this.prismaClient.seller.findUnique({
+            where: { id: sellerId },
+            select: {
+                logoPublicId: true,
+                bannerPublicId: true,
+                subscription: {
+                    select: { status: true, expiresAt: true, plan: { select: { allowsBanner: true } } },
+                },
+            },
+        })
+        if (!current) throw new NotFoundException('Todavía no tenés perfil de vendedor')
+
+        const data: Prisma.SellerUpdateInput = {}
+        const toDestroy: string[] = []
+        const toUntag: string[] = []
+
+        //- Logo
+        if (dto.logo !== undefined) {
+            if (dto.logo === null) {
+                data.logoPublicId = null
+            } else {
+                if (!this.cloudinary.isValidProfileUpload(sellerId, 'logo', dto.logo)) {
+                    throw new BadRequestException('El logo no es válido. Volvé a subirlo.')
+                }
+                data.logoPublicId = dto.logo.publicId
+                toUntag.push(dto.logo.publicId)
+            }
+            if (current.logoPublicId && current.logoPublicId !== dto.logo?.publicId) {
+                toDestroy.push(current.logoPublicId)
+            }
+        }
+
+        //- Banner: subirlo exige plan con banner; quitarlo siempre se puede
+        if (dto.banner !== undefined) {
+            if (dto.banner === null) {
+                data.bannerPublicId = null
+            } else {
+                if (!canUseBanner(current.subscription)) {
+                    throw new ForbiddenException('Tu plan no incluye banner en el perfil')
+                }
+                if (!this.cloudinary.isValidProfileUpload(sellerId, 'banner', dto.banner)) {
+                    throw new BadRequestException('El banner no es válido. Volvé a subirlo.')
+                }
+                data.bannerPublicId = dto.banner.publicId
+                toUntag.push(dto.banner.publicId)
+            }
+            if (current.bannerPublicId && current.bannerPublicId !== dto.banner?.publicId) {
+                toDestroy.push(current.bannerPublicId)
+            }
+        }
+
+        const seller = await this.prismaClient.seller.update({
+            where: { id: sellerId },
+            data,
+            select: MINE_SELECT,
+        })
+
+        //- Fuera de la base: si Cloudinary falla, el cambio no se pierde (el error queda en el log)
+        await Promise.all([
+            this.cloudinary.untag(toUntag),
+            this.cloudinary.destroy(toDestroy),
+        ])
+
+        return toMine(seller)
+    }
+
+
+    private getBannerSubscription(sellerId: string) {
+        return this.prismaClient.subscription.findUnique({
+            where: { sellerId },
+            select: { status: true, expiresAt: true, plan: { select: { allowsBanner: true } } },
+        })
     }
 
 
@@ -326,23 +430,32 @@ export class SellerService {
                 id: true,
                 displayName: true,
                 slug: true,
-                avatarUrl: true,
+                logoPublicId: true,
+                bannerPublicId: true,
                 about: true,
                 whatsapp: true,
                 country: true,
                 location: true,
                 createdAt: true,
+                subscription: {
+                    select: { status: true, expiresAt: true, plan: { select: { allowsBanner: true } } },
+                },
             },
         })
         if (!seller) throw new NotFoundException('Vendedor no encontrado')
 
-        const { id, ...profile } = seller
+        const { id, subscription, bannerPublicId, ...profile } = seller
 
         const listingsCount = await this.prismaClient.listing.count({
             where: { AND: [{ sellerId: id }, publicListingWhere()] },
         })
 
-        return { ...profile, listingsCount }
+        return {
+            ...profile,
+            //- El banner solo se ve si la suscripción está vigente y el plan lo permite
+            bannerPublicId: canUseBanner(subscription) ? bannerPublicId : null,
+            listingsCount,
+        }
     }
 
 

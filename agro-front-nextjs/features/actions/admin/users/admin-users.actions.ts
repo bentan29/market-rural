@@ -50,3 +50,12 @@ export async function revokeUserSessionsAction(id: string) {
 export async function resendUserVerificationAction(id: string) {
     return adminFetch<{ ok: true }>(`/admin/users/${id}/resend-verification`, { method: "POST" })
 }
+
+
+export async function removeSellerImageAction(userId: string, kind: "logo" | "banner") {
+    const result = await adminFetch<{ ok: true }>(`/admin/users/${userId}/seller-images/${kind}`, {
+        method: "DELETE",
+    })
+    if (result.ok) revalidatePath(`/admin/usuarios/${userId}`)
+    return result
+}

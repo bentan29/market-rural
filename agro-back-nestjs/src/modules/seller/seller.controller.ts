@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseEnumPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { SellerService } from './seller.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentSeller, GetUser } from 'src/core/decorators';
@@ -6,6 +6,12 @@ import { CreateSellerDto } from './dto/create-seller.dto';
 import * as client from '@prisma/client';
 import { SellerGuard } from 'src/core/guards/seller.guard';
 import { VerifiedEmailGuard } from 'src/core/guards/verified-email.guard';
+import { UpdateSellerImagesDto } from './dto/seller-images.dto';
+
+enum ProfileImageKindParam {
+  logo = 'logo',
+  banner = 'banner',
+}
 
 @Controller('seller')
 export class SellerController {
@@ -22,6 +28,8 @@ export class SellerController {
   create(@GetUser() user: client.User, @Body() dto: CreateSellerDto) {
     return this.sellerService.create(user.id, dto)
   }
+
+
 
   //? --- Mis datos de vendedor ACTIVO
   //- SellerGuard ya verificó que existe y no está dado de baja, y deja req.sellerId
@@ -48,11 +56,28 @@ export class SellerController {
   }
 
   @Get('summary')
-  @UseGuards(AuthGuard('jwt'), SellerGuard)
+  @UseGuards(AuthGuard(), SellerGuard)
   summary(@CurrentSeller() sellerId: string) {
     return this.sellerService.getSummary(sellerId)
   }
 
+  //- Firma para subir el logo o el banner directo a Cloudinary
+  @Post('me/images/:kind/signature')
+  @HttpCode(200)
+  @UseGuards(AuthGuard(), SellerGuard)
+  imageSignature(
+    @CurrentSeller() sellerId: string,
+    @Param('kind', new ParseEnumPipe(ProfileImageKindParam)) kind: ProfileImageKindParam,
+  ) {
+    return this.sellerService.signImage(sellerId, kind)
+  }
+
+  //- Guardar el logo y/o el banner (null = quitar)
+  @Patch('me/images')
+  @UseGuards(AuthGuard(), SellerGuard)
+  updateImages(@CurrentSeller() sellerId: string, @Body() dto: UpdateSellerImagesDto) {
+    return this.sellerService.updateImages(sellerId, dto)
+  }
 
   //* ================ Pubicas ================
 
@@ -67,5 +92,5 @@ export class SellerController {
   findForSitemap() {
     return this.sellerService.findForSitemap()
   }
-  
+
 }

@@ -38,6 +38,7 @@ async function PlansContent() {
                         <TableHead>Precio</TableHead>
                         <TableHead>Publicaciones</TableHead>
                         <TableHead>Destacadas</TableHead>
+                        <TableHead>Banner</TableHead>
                         <TableHead>Suscripciones</TableHead>
                         <TableHead>Estado</TableHead>
                         <TableHead className="text-right" />
@@ -50,6 +51,7 @@ async function PlansContent() {
                             <TableCell className="tabular-nums">{formatPrice(plan.price)}</TableCell>
                             <TableCell className="tabular-nums">{plan.maxListings}</TableCell>
                             <TableCell className="tabular-nums">{plan.maxFeatured}</TableCell>
+                            <TableCell className="text-sm">{plan.allowsBanner ? "Sí" : "No"}</TableCell>
                             <TableCell className="tabular-nums">{plan.subscriptions}</TableCell>
                             <TableCell>
                                 {plan.isActive ? (

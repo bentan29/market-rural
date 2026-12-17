@@ -41,7 +41,7 @@ export const LISTING_CARD_SELECT = {
     country: true,
     createdAt: true,
     featuredUntil: true,
-    seller: { select: { displayName: true, slug: true } },
+    seller: { select: { displayName: true, slug: true, logoPublicId: true } },
     images: { select: { publicId: true }, orderBy: { position: 'asc' }, take: 1 },
 } satisfies Prisma.ListingSelect
 

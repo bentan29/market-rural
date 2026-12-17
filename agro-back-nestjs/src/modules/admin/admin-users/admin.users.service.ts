@@ -5,6 +5,7 @@ import { SessionService } from '../../session/session.service'
 import { AdminUsersQueryDto } from './dto/admin-users-query.dto'
 import { UpdateAdminUserDto } from './dto/update-admin-user.dto'
 import { EmailVerificationService } from 'src/modules/auth/email-verification/email-verification.service'
+import { CloudinaryService } from 'src/modules/cloudinary/cloudinary.service'
 
 @Injectable()
 export class AdminUsersService {
@@ -13,6 +14,7 @@ export class AdminUsersService {
         private readonly prisma: PrismaService,
         private readonly sessions: SessionService,
         private readonly emailVerification: EmailVerificationService,
+        private readonly cloudinary: CloudinaryService,
     ) { }
 
 
@@ -118,6 +120,8 @@ export class AdminUsersService {
                             country: true,
                             location: true,
                             whatsapp: true,
+                            logoPublicId: true,
+                            bannerPublicId: true,
                             deletedAt: true,
                             _count: { select: { listings: true } },
                             subscription: {
@@ -155,6 +159,8 @@ export class AdminUsersService {
                     country: seller.country,
                     location: seller.location,
                     whatsapp: seller.whatsapp,
+                    logoPublicId: seller.logoPublicId,
+                    bannerPublicId: seller.bannerPublicId,
                     deletedAt: seller.deletedAt,
                     listings: seller._count.listings,
                     subscription: seller.subscription
@@ -172,7 +178,7 @@ export class AdminUsersService {
         }
     }
 
-    
+
     //? --- Editar nombre y email (el rol no se toca desde el panel)
     async update(id: string, dto: UpdateAdminUserDto) {
         const user = await this.prisma.user.findUnique({
@@ -256,6 +262,28 @@ export class AdminUsersService {
         if (!exists) throw new NotFoundException('Usuario no encontrado')
 
         await this.sessions.revokeAll(id)
+        return { ok: true }
+    }
+
+
+    //? --- Moderación: quitar el logo o el banner de un vendedor
+    async removeSellerImage(userId: string, kind: 'logo' | 'banner') {
+        const seller = await this.prisma.seller.findUnique({
+            where: { userId },
+            select: { id: true, logoPublicId: true, bannerPublicId: true },
+        })
+        if (!seller) throw new NotFoundException('El usuario no es vendedor')
+
+        const publicId = kind === 'logo' ? seller.logoPublicId : seller.bannerPublicId
+        if (!publicId) return { ok: true }
+
+        await this.prisma.seller.update({
+            where: { id: seller.id },
+            data: kind === 'logo' ? { logoPublicId: null } : { bannerPublicId: null },
+        })
+
+        //- Fuera de la base: si Cloudinary falla, el cambio no se pierde (el error queda en el log)
+        await this.cloudinary.destroy([publicId])
         return { ok: true }
     }
 }

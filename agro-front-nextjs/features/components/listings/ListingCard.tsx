@@ -30,7 +30,7 @@ import type { ListingType } from "@/lib/types/listing.type"
 import { cn } from "@/lib/utils"
 import { ButtonFavorite } from "./Button-Favorite"
 import { COUNTRY_NAMES } from "@/features/constants/catalog/countries"
-import { cloudinaryCardLoader } from "@/lib/cloudinary"
+import { cloudinaryCardLoader, cloudinaryLogoLoader } from "@/lib/cloudinary"
 import { priceLabel } from "@/features/helpers/listing-price"
 
 const conditionLabel = {
@@ -88,7 +88,7 @@ export function ListingCard({ listing }: Props) {
         machineType, year, hours, horsepower, location, featured, coverImageId, seller,
     } = listing
 
-    
+
     const formattedPrice = priceLabel(price)
 
     //- Qué datos muestra la ficha depende del tipo de máquina
@@ -316,8 +316,24 @@ export function ListingCard({ listing }: Props) {
             {/* Perfil del vendedor */}
             <div className="relative z-10 flex items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-stone-200 text-[11px] font-bold text-stone-700">
-                        {initials || "V"}
+                    <span
+                        className={cn(
+                            "relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm text-[11px] font-bold text-stone-700",
+                            seller?.logoPublicId ? "border border-stone-200 bg-white" : "bg-stone-200"
+                        )}
+                    >
+                        {seller?.logoPublicId ? (
+                            <Image
+                                loader={cloudinaryLogoLoader}
+                                src={seller.logoPublicId}
+                                alt=""
+                                fill
+                                sizes="32px"
+                                className="object-contain"
+                            />
+                        ) : (
+                            initials || "V"
+                        )}
                     </span>
 
                     <div className="min-w-0">

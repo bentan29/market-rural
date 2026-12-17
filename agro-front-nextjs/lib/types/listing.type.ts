@@ -24,8 +24,9 @@ export type ListingType = {
   country: string | null
   createdAt: string
   seller?: {
-    displayName: string | null
-    slug: string | null
+    displayName: string
+    slug: string
+    logoPublicId: string | null
   } | null
 
   coverImageId: string | null ///------------ imagen
@@ -61,9 +62,8 @@ export type PublicListingDetail = Omit<ListingType, 'seller'> & {
   seller: {
     displayName: string
     slug: string
-    avatarUrl: string | null
+    logoPublicId: string | null  
     whatsapp: string
-    // website: string | null
     country: string
     location: string
   }

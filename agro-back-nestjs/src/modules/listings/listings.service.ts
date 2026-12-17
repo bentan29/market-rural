@@ -597,7 +597,7 @@ export class ListingsService {
                     select: {
                         displayName: true,
                         slug: true,
-                        avatarUrl: true,
+                        logoPublicId: true,
                         whatsapp: true,
                         website: true,
                         country: true,

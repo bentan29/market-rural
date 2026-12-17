@@ -4,11 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
-import {
-    createPlanAction,
-    updatePlanAction,
-    type PlanInput,
-} from "@/features/actions/admin/billing/admin-billing.actions"
+import { createPlanAction, updatePlanAction, type PlanInput } from "@/features/actions/admin/billing/admin-billing.actions"
 import { cn } from "@/lib/utils"
 import { AdminPlan } from "@/lib/interfaces/admin/admin-billing.interface"
 
@@ -16,6 +12,7 @@ const field =
     "h-10 w-full rounded-sm border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 export function PlanForm({ plan }: { plan?: AdminPlan }) {
+
     const router = useRouter()
     const [pending, startTransition] = useTransition()
     const [form, setForm] = useState({
@@ -24,6 +21,7 @@ export function PlanForm({ plan }: { plan?: AdminPlan }) {
         maxListings: plan ? String(plan.maxListings) : "",
         maxFeatured: plan ? String(plan.maxFeatured) : "0",
         features: plan?.features.join("\n") ?? "",
+        allowsBanner: plan?.allowsBanner ?? false,
         isActive: plan?.isActive ?? true,
     })
 
@@ -39,6 +37,7 @@ export function PlanForm({ plan }: { plan?: AdminPlan }) {
             price: Number(form.price),
             maxListings: Number(form.maxListings),
             maxFeatured: Number(form.maxFeatured),
+            allowsBanner: form.allowsBanner,
             features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
             isActive: form.isActive,
         }
@@ -76,14 +75,25 @@ export function PlanForm({ plan }: { plan?: AdminPlan }) {
                 <input className={field} type="number" min={0} step={1} value={form.maxFeatured} onChange={set("maxFeatured")} required />
             </label>
 
-            <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
-                <input
-                    type="checkbox"
-                    checked={form.isActive}
-                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                />
-                Plan activo (se ofrece a los vendedores)
-            </label>
+            <div className="flex flex-col justify-end gap-3 pb-2">
+                <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                        type="checkbox"
+                        checked={form.allowsBanner}
+                        onChange={(e) => setForm({ ...form, allowsBanner: e.target.checked })}
+                    />
+                    Permite banner en el perfil
+                </label>
+
+                <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                        type="checkbox"
+                        checked={form.isActive}
+                        onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                    />
+                    Plan activo (se ofrece a los vendedores)
+                </label>
+            </div>
 
             <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
                 Características (una por línea)

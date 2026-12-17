@@ -16,6 +16,7 @@ export type AdminPlan = {
     features: string[]
     isActive: boolean
     subscriptions: number
+    allowsBanner: boolean
     createdAt: string
 }
 

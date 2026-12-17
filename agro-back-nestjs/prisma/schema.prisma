@@ -103,7 +103,7 @@ model Listing {
   operation   ListingOperation
   rentPeriod  RentPeriod?
   condition   MachineCondition
-  price       Decimal?          @db.Decimal(12, 2)
+  price       Decimal?         @db.Decimal(12, 2)
   machineType String
   year        Int
   hours       Int?
@@ -224,6 +224,8 @@ model Plan {
 
   subscriptions Subscription[]
 
+  allowsBanner Boolean @default(false) //- Puede subir banner al perfil
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -270,8 +272,10 @@ model Seller {
 
   displayName String
   slug        String  @unique
-  avatarUrl   String?
   about       String? @db.Text
+
+  logoPublicId   String? // imagen de perfil (logo o foto) en Cloudinary
+  bannerPublicId String? // banner del perfil: solo planes que lo permiten
 
   whatsapp String?
 
