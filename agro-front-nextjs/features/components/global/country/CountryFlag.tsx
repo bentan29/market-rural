@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 type FlagComponent = typeof UY
 
 //- Tipado contra CATALOG_COUNTRIES: si sumás un país y te olvidás de su bandera, TypeScript marca el error
-const FLAGS: Record<CatalogCountry["code"], FlagComponent> = { UY, AR, BR, PY }
+const FLAGS: Record<CatalogCountry["code"], FlagComponent> = { UY, AR }
 
 //- El código llega como texto (por ejemplo, el país de un vendedor): esto comprueba que haya bandera, sin castear
 const hasFlag = (code: string): code is CatalogCountry["code"] => Object.hasOwn(FLAGS, code)
