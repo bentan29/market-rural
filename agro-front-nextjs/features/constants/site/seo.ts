@@ -7,7 +7,7 @@ export const SITE_DESCRIPTION =
     "Comprá, vendé y alquilá maquinaria de todo tipo en Uruguay, Argentina: tractores, excavadoras, camiones, cosechadoras y más."
 
 //- Imagen para compartir en WhatsApp, redes y Google (1200x630, en /public)
-export const DEFAULT_OG_IMAGE = "/images/img-default.png"
+export const DEFAULT_OG_IMAGE = "/images/img-default.jpg"
 
 type Options = {
     /** Sin el sufijo "| Corbench": lo agrega el template del layout */

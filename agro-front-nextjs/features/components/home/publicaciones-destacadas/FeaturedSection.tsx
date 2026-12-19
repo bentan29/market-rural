@@ -33,7 +33,7 @@ const HEADER_BG = "bg-linear-to-b from-[#c4ddd6] to-[#d9ebe6]"
 const CARDS_BG = "bg-stone-100"
 
 //- Borde lima de la marca, arriba y abajo de la sección (continúa el acento del hero). Más grueso: border-y-6
-const SECTION_BORDER = "border-y-4 border-lime-500"
+const SECTION_BORDER = "border-y-4 border-lime-400"
 
 const seeAll =
     "inline-flex h-11 items-center gap-2 rounded-sm bg-brand px-5 text-sm font-semibold text-brand-foreground outline-none transition-colors hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-lime-400/60"
