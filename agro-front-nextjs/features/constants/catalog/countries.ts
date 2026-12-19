@@ -2,8 +2,8 @@
 export const CATALOG_COUNTRIES = [
     { slug: "uruguay", code: "UY", name: "Uruguay" },
     { slug: "argentina", code: "AR", name: "Argentina" },
-    { slug: "brasil", code: "BR", name: "Brasil" },
-    { slug: "paraguay", code: "PY", name: "Paraguay" },
+    // { slug: "brasil", code: "BR", name: "Brasil" },
+    // { slug: "paraguay", code: "PY", name: "Paraguay" },
 ] as const
 
 export type CatalogCountry = (typeof CATALOG_COUNTRIES)[number]

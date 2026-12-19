@@ -6,7 +6,7 @@ import { createMetadata } from "@/features/constants/site/seo"
 export const metadata: Metadata = createMetadata({
     title: "Maquinaria en venta y alquiler",
     description:
-        "Tractores, excavadoras, camiones, cosechadoras y más, publicados por productores y empresas de Uruguay, Argentina, Brasil y Paraguay.",
+        "Tractores, excavadoras, camiones, cosechadoras y más, publicados por productores y empresas de Uruguay, Argentina",
     path: "/maquinarias",
 })
 

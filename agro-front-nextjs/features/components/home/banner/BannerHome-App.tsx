@@ -46,13 +46,15 @@ const IMAGE_MASK =
 
 const monoLabel = "font-mono text-[10px] uppercase tracking-[0.25em] text-white/45"
 
+//- Las clases sin prefijo son las del original. Los `max-sm:` solo actúan en celular (menos de 640 px) y lo acortan
 export const BannerHomeApp = () => {
     return (
         //- Alto mínimo (no fijo): en el celular el contenido es más largo y la sección tiene que poder crecer
         //- --header-height viene del layout de (site)
         //- SIN overflow-hidden: si no, corta la lista desplegable del buscador. El recorte de los fondos va en su propia capa.
         //- z-20: el banner (y el desplegable) quedan por encima de la sección que viene debajo
-        <section className="relative isolate z-20 flex min-h-[min(760px,calc(100svh-var(--header-height)))] w-full bg-teal-950">
+        //- max-sm:min-h-0 → en celular mide lo que mide su contenido, no la pantalla entera
+        <section className="relative isolate z-20 flex min-h-[min(760px,calc(100svh-var(--header-height)))] w-full bg-teal-950 max-sm:min-h-0">
 
             {/* Capa de fondos: aquí sí se recorta lo que se sale del banner */}
             <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -82,11 +84,13 @@ export const BannerHomeApp = () => {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-linear-to-t from-black/50 to-transparent" />
             </div>
 
-            {/* 5. Contenido: texto y búsqueda a la izquierda, acciones a la derecha (debajo en pantallas chicas) */}
-            <div className="relative z-30 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-12 text-white md:px-16 md:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+            {/* 5. Contenido: texto y búsqueda a la izquierda, acciones a la derecha (debajo en pantallas chicas).
+                grid-cols-[minmax(0,1fr)]: la columna nunca crece más que la pantalla, aunque un hijo sea más ancho (los atajos deslizables) */}
+            <div className="relative z-30 mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-6 py-12 text-white max-sm:gap-6 max-sm:py-8 md:px-16 md:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
 
-                <div className="flex flex-col gap-6">
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.3em] text-white/85">
+                <div className="flex min-w-0 flex-col gap-6 max-sm:gap-5">
+                    {/* max-sm:hidden → en celular no se muestra */}
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.3em] text-white/85 max-sm:hidden">
                         <span aria-hidden className="h-px w-10 bg-lime-400" />
                         Corbench
                         <span aria-hidden className="text-white/30">/</span>
@@ -98,19 +102,27 @@ export const BannerHomeApp = () => {
                         <span className="text-lime-400">en un solo lugar.</span>
                     </h1>
 
-                    <p className="max-w-xl text-base text-white/80 md:text-xl">
+                    {/* max-sm:hidden → en celular el título ya lo dice todo */}
+                    <p className="max-w-xl text-base text-white/80 max-sm:hidden md:text-xl">
                         Tractores, cosechadoras, excavadoras y más, publicados por vendedores de {COUNTRIES_SENTENCE}.
                     </p>
 
                     {/* Buscador */}
                     <HeroSearch />
 
-                    <ul className="flex flex-wrap gap-2">
+                    {/* En celular: una sola fila que se desliza dentro de su ancho. Desde sm: se acomoda en filas, como el original */}
+                    <ul
+                        className={cn(
+                            "flex flex-wrap gap-2",
+                            "max-sm:w-full max-sm:min-w-0 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-1",
+                            "max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden",
+                        )}
+                    >
                         {POPULAR.map(({ value, label }) => (
-                            <li key={value}>
+                            <li key={value} className="max-sm:shrink-0">
                                 <Link
                                     href={serialize("/maquinarias", { type: [value] })}
-                                    className="inline-flex h-8 items-center rounded-sm border border-white/25 bg-white/10 px-3 text-xs font-medium text-white/90 outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-lime-400"
+                                    className="inline-flex h-8 items-center whitespace-nowrap rounded-sm border border-white/25 bg-white/10 px-3 text-xs font-medium text-white/90 outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-lime-400"
                                 >
                                     {label}
                                 </Link>
@@ -119,8 +131,8 @@ export const BannerHomeApp = () => {
                     </ul>
 
                     {/* Países: enlaces al catálogo de cada uno */}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-5">
-                        <p className={monoLabel}>Mercados</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-5 max-sm:mt-0 max-sm:pt-4">
+                        <p className={cn(monoLabel, "max-sm:hidden")}>Mercados</p>
 
                         <ul className="flex flex-wrap gap-x-5 gap-y-2">
                             {CATALOG_COUNTRIES.map((country) => (
@@ -139,7 +151,7 @@ export const BannerHomeApp = () => {
                 </div>
 
                 {/* Acciones: tarjeta opaca (no deja pasar los detalles de la imagen) */}
-                <nav aria-label="Acciones principales" className="w-full max-w-xl lg:max-w-none">
+                <nav aria-label="Acciones principales" className="w-full min-w-0 max-w-xl lg:max-w-none">
                     <div className="relative">
                         {CORNERS.map((position) => (
                             <span

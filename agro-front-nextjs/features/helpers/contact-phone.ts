@@ -2,8 +2,8 @@
 const DIAL_CODES: Record<string, string> = {
     UY: '598',  //- Uruguay
     AR: '54',   //- Argentina
-    BR: '55',   //- Brasil
-    PY: '595',  //- Paraguay
+    // BR: '55',   //- Brasil
+    // PY: '595',  //- Paraguay
  }
 
 export function toInternationalDigits(phone: string, country: string): string | null {
