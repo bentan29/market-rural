@@ -5,7 +5,30 @@ import { cn } from "@/lib/utils"
 import { getCurrentUser } from "@/lib/auth/get-user"
 import type { SessionUser } from "@/lib/types/auth.type"
 
-type Tone = "hero" | "banner"
+//- hero y banner: para fondos oscuros · light: para fondos claros
+type Tone = "hero" | "banner" | "light"
+
+//- Todo lo que cambia con el fondo, en un solo lugar
+const TONES: Record<Tone, { button: string; hint: string; link: string; skeleton: string }> = {
+  hero: {
+    button: "bg-brand text-brand-foreground hover:bg-brand-hover",
+    hint: "text-white/80",
+    link: "text-lime-400 hover:text-lime-300",
+    skeleton: "bg-white/15",
+  },
+  banner: {
+    button: "bg-white text-teal-950 shadow-sm hover:bg-white/90",
+    hint: "text-white/80",
+    link: "text-lime-400 hover:text-lime-300",
+    skeleton: "bg-white/30",
+  },
+  light: {
+    button: "bg-teal-950 text-white shadow-sm hover:bg-teal-900",
+    hint: "text-stone-600",
+    link: "text-lime-700 hover:text-lime-800",
+    skeleton: "bg-stone-900/10",
+  },
+}
 
 type Cta = {
   href: string
@@ -47,29 +70,24 @@ function resolveCta(user: SessionUser | null): Cta {
 async function SellCtaContent({ tone }: { tone: Tone }) {
   const user = await getCurrentUser()
   const cta = resolveCta(user)
+  const styles = TONES[tone]
 
   return (
     <div className="flex flex-col gap-3">
       <Link
         href={cta.href}
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "w-fit rounded-sm px-6",
-          tone === "hero"
-            ? "bg-brand text-brand-foreground hover:bg-brand-hover"
-            : "bg-white text-teal-950 hover:bg-white/90"
-        )}
+        className={cn(buttonVariants({ size: "lg" }), "w-fit rounded-sm px-6", styles.button)}
       >
         {cta.label}
       </Link>
 
       {cta.hint && (
-        <p className="text-sm text-white/70">
+        <p className={cn("text-sm", styles.hint)}>
           {cta.hint}{" "}
           {cta.login && (
             <Link
               href={cta.login.href}
-              className="font-medium text-lime-400 underline underline-offset-4 hover:text-lime-300"
+              className={cn("font-medium underline underline-offset-4", styles.link)}
             >
               {cta.login.label}
             </Link>
@@ -82,11 +100,9 @@ async function SellCtaContent({ tone }: { tone: Tone }) {
 
 //- Mientras se confirma la sesión se reserva el espacio del botón
 export function SellCta({ tone = "hero" }: { tone?: Tone }) {
-    return (
-        <Suspense
-            fallback={<div className={cn("h-11 w-56 rounded-sm", tone === "hero" ? "bg-white/15" : "bg-white/30")} />}
-        >
-            <SellCtaContent tone={tone} />
-        </Suspense>
-    )
+  return (
+    <Suspense fallback={<div className={cn("h-11 w-56 rounded-sm", TONES[tone].skeleton)} />}>
+      <SellCtaContent tone={tone} />
+    </Suspense>
+  )
 }

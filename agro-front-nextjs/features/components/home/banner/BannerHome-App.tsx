@@ -13,6 +13,7 @@ import { AuthBackground } from "../../auth/AuthBackground"
 
 //- Poné acá el archivo de imagen que estés usando en el banner
 const HERO_IMAGE = "/images/banner/banner2.png"
+const HERO_IMAGE1 = "/images/banner/img-banner.jpg"
 
 //- Arma URLs con los mismos parsers que lee el catálogo (nuqs): el formato nunca se desincroniza
 const serialize = createSerializer(catalogParsers)

@@ -55,25 +55,34 @@ const BENEFITS = [
   },
 ]
 
+
+
+const HERO_IMAGE1 = "/images/banner/img-banner.jpg"
+const HERO_IMAGE = "/images/banner/banner2.png"
+
 export default function VenderPage() {
   return (
     <>
       {/* 1. Hero: mismo lenguaje que el de la home, sin animación */}
-      <section className="relative min-h-[min(500px,calc(100svh-64px))] w-full overflow-hidden bg-teal-900">
+      {/* 1. Hero: mismo lenguaje oscuro que el de la home, sin animación */}
+      <section className="relative w-full overflow-hidden bg-teal-950 md:min-h-[min(500px,calc(100svh-64px))]">
+
+        {/* La imagen se ancla a la derecha: si hay que recortar, se recorta por la izquierda */}
         <Image
-          src="/images/banner/vender3.png"
+          src={HERO_IMAGE}
           alt=""
           fill
           priority
           sizes="100vw"
           className="
-            pointer-events-none
-            object-cover object-[65%_center]
-            opacity-60
-            mask-[linear-gradient(to_right,transparent_10%,black_70%)]
-            md:opacity-100
-          "
+      pointer-events-none object-cover object-right
+      opacity-50 md:opacity-100
+      mask-[linear-gradient(to_right,transparent_5%,black_75%)]
+    "
         />
+
+        {/* Velo: asegura el contraste del texto sobre la foto */}
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-teal-950 via-teal-950/70 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-black/50 to-transparent" />
 
         <div className="relative z-10 mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center gap-6 px-6 py-16 text-white md:px-16">
