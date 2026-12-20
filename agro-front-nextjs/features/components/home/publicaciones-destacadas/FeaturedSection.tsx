@@ -26,11 +26,11 @@ const OVERLAP = "-mt-16 md:-mt-20"
 //- Aire debajo de las tarjetas
 const CARDS_BOTTOM = "pb-10 md:pb-14"
 
-//- Los dos tonos claros. Para marcar más o menos la diferencia, tocá solo estas dos constantes
-//- Encabezado: teal grisáceo suave (más oscuro arriba)
-const HEADER_BG = "bg-linear-to-b from-[#c4ddd6] to-[#d9ebe6]"
-//- Zona de tarjetas: gris claro neutro
-const CARDS_BG = "bg-stone-100"
+//- Los dos tonos claros, ambos grises cálidos. Para marcar más o menos la diferencia, tocá solo estas dos constantes
+//- Encabezado: gris cálido, un poco más oscuro arriba
+const HEADER_BG = "bg-linear-to-b from-lime-100 to-stone-100"
+//- Zona de tarjetas: gris casi blanco
+const CARDS_BG = "bg-stone-50"
 
 //- Borde lima de la marca, arriba y abajo de la sección (continúa el acento del hero). Más grueso: border-y-6
 const SECTION_BORDER = "border-y-4 border-lime-400"
@@ -38,13 +38,13 @@ const SECTION_BORDER = "border-y-4 border-lime-400"
 const seeAll =
     "inline-flex h-11 items-center gap-2 rounded-sm bg-brand px-5 text-sm font-semibold text-brand-foreground outline-none transition-colors hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-lime-400/60"
 
-//- Fondo del encabezado: un solo brillo blanco suave y la trama de puntos (sin mezclar colores)
+//- Fondo del encabezado: dos brillos blancos suaves y la trama de puntos (todo neutro, sin color)
 function HeaderBackground() {
     return (
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-24 -top-32 size-120 rounded-full bg-white/40 blur-3xl" />
-            <div className="absolute -right-32 top-1/3 size-100 rounded-full bg-teal-100/40 blur-3xl" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(15,76,70,0.10)_1px,transparent_0)] bg-size-[22px_22px]" />
+            <div className="absolute -left-24 -top-32 size-120 rounded-full bg-white/50 blur-3xl" />
+            <div className="absolute -right-32 top-1/3 size-100 rounded-full bg-white/40 blur-3xl" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(68,64,60,0.10)_1px,transparent_0)] bg-size-[22px_22px]" />
         </div>
     )
 }
@@ -69,32 +69,28 @@ async function FeaturedItems() {
                     <HeaderBackground />
 
                     <div className={cn(WRAPPER, HEADER_TOP, HEADER_BOTTOM)}>
-                        <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                        <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
 
-                            <div className="flex items-center gap-5 md:gap-8">
-                                {/* Corona dorada (mismo amarillo que las etiquetas de las tarjetas) */}
-                                <span
-                                    aria-hidden
-                                    className="grid size-16 shrink-0 place-items-center rounded-sm bg-linear-to-br from-yellow-200 via-amber-300 to-amber-400 text-stone-950 shadow-[0_10px_36px_-6px_rgba(251,191,36,0.55)] md:size-24"
-                                >
-                                    <HugeiconsIcon icon={CrownIcon} size={44} strokeWidth={1.8} className="md:size-14" />
-                                </span>
-
-                                <div className="space-y-3">
-                                    <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-teal-800 md:text-xs">
+                            <div className="space-y-4">
+                                {/* Kicker: pastilla dorada con la corona + texto */}
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        aria-hidden
+                                        className="grid size-9 shrink-0 place-items-center rounded-sm bg-linear-to-br from-yellow-200 via-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/40"
+                                    >
+                                        <HugeiconsIcon icon={CrownIcon} size={20} strokeWidth={1.9} />
+                                    </span>
+                                    <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-stone-600 md:text-xs">
                                         Destacadas de hoy
                                     </p>
-
-                                    <h2
-                                        id="featured-title"
-                                        className="text-balance text-2xl font-extrabold leading-none tracking-tight text-teal-950 md:text-4xl lg:text-5xl"
-                                    >
-                                        Maquinas{" "}
-                                        <span className="text-lime-700">Destacadas</span>
-                                    </h2>
-
-                                    <span aria-hidden className="block h-1 w-28 rounded-full bg-amber-400" />
                                 </div>
+
+                                <h2
+                                    id="featured-title"
+                                    className="text-balance text-3xl font-extrabold leading-none tracking-tight text-stone-900 md:text-4xl lg:text-5xl"
+                                >
+                                    Maquinas <span className="text-lime-700">Destacadas</span>
+                                </h2>
                             </div>
 
                             {/* En el celular el botón va al final de la lista */}
@@ -110,14 +106,14 @@ async function FeaturedItems() {
                 <div className={CARDS_BG}>
                     <div className={cn(WRAPPER, OVERLAP, "z-10", CARDS_BOTTOM)}>
 
-                        {/* Celular: carrusel horizontal con imán. Desde sm: grilla.
+                        {/* Celular: carrusel horizontal con imán. Desde sm: filas que se envuelven y quedan centradas
+                            (con 2 o 3 destacadas no quedan pegadas a la izquierda).
                             lg:max-xl: con 3 columnas se ocultan la 7.ª y la 8.ª para no dejar la última fila a medias */}
                         <ul
                             className={cn(
                                 "-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-6 pt-3",
                                 "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                                "sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0",
-                                "lg:grid-cols-3 xl:grid-cols-4",
+                                "sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0",
                                 "lg:max-xl:[&>li:nth-child(n+7)]:hidden",
                             )}
                         >
@@ -125,7 +121,8 @@ async function FeaturedItems() {
                                 <li
                                     key={listing.id}
                                     className={cn(
-                                        "w-[82%] max-w-80 shrink-0 snap-start sm:w-auto sm:max-w-none [&>*]:h-full",
+                                        //- Ancho de cada tarjeta = ancho de su columna menos el reparto del gap (gap-5 = 1.25rem)
+                                        "w-[82%] max-w-80 shrink-0 snap-start sm:max-w-none sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] xl:w-[calc(25%-0.9375rem)] [&>*]:h-full",
                                         //- Marco dorado: distingue la destacada de una publicación común
                                         "rounded-sm ring-1 ring-amber-400/70",
                                         "shadow-xl shadow-stone-900/15",
@@ -159,12 +156,12 @@ function FeaturedSkeleton() {
     return (
         <div aria-hidden className={cn("w-full", SECTION_BORDER)}>
             <div className={HEADER_BG}>
-                <div className={cn(WRAPPER, "flex items-center gap-5 md:gap-8", HEADER_TOP, HEADER_BOTTOM)}>
-                    <div className="size-16 shrink-0 animate-pulse rounded-sm bg-teal-900/10 md:size-24" />
-                    <div className="space-y-3">
-                        <div className="h-3 w-40 animate-pulse rounded-xs bg-teal-900/10" />
-                        <div className="h-8 w-64 animate-pulse rounded-sm bg-teal-900/10 md:h-12 md:w-96" />
+                <div className={cn(WRAPPER, "space-y-4", HEADER_TOP, HEADER_BOTTOM)}>
+                    <div className="flex items-center gap-3">
+                        <div className="size-9 animate-pulse rounded-sm bg-stone-900/10" />
+                        <div className="h-3 w-40 animate-pulse rounded-xs bg-stone-900/10" />
                     </div>
+                    <div className="h-9 w-72 animate-pulse rounded-sm bg-stone-900/10 md:h-12 md:w-96" />
                 </div>
             </div>
 

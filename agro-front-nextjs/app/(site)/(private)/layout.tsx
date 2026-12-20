@@ -19,13 +19,15 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
 
             <SidebarInset>
 
-                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-stone-100 p-4">
+                {/* Alto fijo + items-center: botón, separador y breadcrumb siempre en la misma línea */}
+                <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-stone-100 px-4">
 
-                    <SidebarTrigger className="-ml-1" />
+                    {/* Cuadrado perfecto: sin w-fit ni padding asimétrico */}
+                    <SidebarTrigger className="size-8 shrink-0 rounded-sm bg-lime-600 w-fit pr-2 text-white " />
 
                     <Separator
                         orientation="vertical"
-                        className="mr-2 data-[orientation=vertical]:h-4"
+                        className="mx-2 data-[orientation=vertical]:h-4"
                     />
 
                     <Suspense fallback={null}>
@@ -35,11 +37,10 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
                 </header>
 
                 <main className="flex flex-1 flex-col gap-4 p-4">
-                    <VerifyEmailBanner/>
+                    <VerifyEmailBanner />
                     {children}
                 </main>
             </SidebarInset>
         </SidebarProvider>
     );
 }
-
