@@ -46,7 +46,6 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false, image
             displayName: "",
             about: "",
             whatsapp: "",
-            // website: "",
             country: "",
             location: "",
             ...defaultValues
@@ -177,7 +176,7 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false, image
                                 />
                                 <FieldDescription className="text-white/60">
                                     {edit
-                                        ? "Si lo cambiás, el enlace de tu página pública también cambia."
+                                        ? "Podés cambiarlo cuando quieras: el enlace de tu página pública no cambia."
                                         : "Puede ser tu nombre o el de tu empresa."}
                                 </FieldDescription>
                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
@@ -203,6 +202,9 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false, image
                                         aria-invalid={fieldState.invalid}
                                         className={authInputClass}
                                     />
+                                    <FieldDescription className="text-white/60">
+                                        Se muestra públicamente en tu perfil y en tus publicaciones.
+                                    </FieldDescription>
                                     {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
                                 </Field>
                             )}
@@ -255,30 +257,6 @@ export const SellerFormApp = ({ defaultValues, reactivation, edit = false, image
                             )}
                         />
                     </div>
-
-                    {/* <Controller
-                    name="website"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor={field.name} className={authLabelClass}>
-                                Sitio web <span className="text-white/50">(opcional)</span>
-                            </FieldLabel>
-                            <Input
-                                {...field}
-                                id={field.name}
-                                type="url"
-                                inputMode="url"
-                                placeholder="https://tuempresa.com"
-                                autoComplete="url"
-                                disabled={isPending}
-                                aria-invalid={fieldState.invalid}
-                                className={authInputClass}
-                            />
-                            {fieldState.invalid && <FieldError errors={[fieldState.error]} className={authErrorClass} />}
-                        </Field>
-                    )}
-                /> */}
 
                     <Controller
                         name="about"

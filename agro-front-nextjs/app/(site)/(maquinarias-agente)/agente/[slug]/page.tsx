@@ -24,15 +24,19 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
   if (!seller) return { title: "Agente no encontrado", robots: { index: false } }
 
-  return createMetadata({
+  const metadata = createMetadata({
     title: `${seller.displayName} | Maquinaria en venta y alquiler`,
     description:
       seller.about?.replace(/\s+/g, " ").slice(0, 155) ||
       `Mirá las máquinas publicadas por ${seller.displayName} en ${seller.location}.`,
-    //- Una sola URL canónica por agente, aunque lleguen visitas con filtros o ?page=
     path: `/agente/${seller.slug}`,
     image: seller.logoPublicId ? cloudinaryUrl(seller.logoPublicId) : undefined,
   })
+
+  //- Sin publicaciones visibles la página queda vacía: no se indexa (los enlaces sí se siguen)
+  return seller.listingsCount === 0
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata
 }
 
 async function AgentContent({ params, searchParams }: Props) {
@@ -43,7 +47,8 @@ async function AgentContent({ params, searchParams }: Props) {
   const seller = await getPublicSeller(slug)
   if (!seller) notFound()
 
-  //- Datos estructurados del vendedor. No se incluye el teléfono: Google lo publicaría y lo vería cualquier bot
+  //- Datos estructurados del vendedor. El teléfono no va acá: no hace falta para Google
+  //- (igual es visible en la página porque el vendedor lo publica para que lo contacten)
   const sellerLd = {
     "@context": "https://schema.org",
     "@type": "Organization",

@@ -178,28 +178,9 @@ export class SellerService {
 
 
     //? --- Editar el perfil. El formulario manda el estado completo: un opcional ausente significa "quitarlo"
-    //? --- Si cambia el nombre comercial, el slug (el enlace público) se regenera con él
+    //? --- El slug (el enlace público) NO cambia aunque cambie el nombre: así no se rompen los enlaces ni el SEO
     async update(sellerId: string, dto: CreateSellerDto) {
-        const current = await this.prismaClient.seller.findUnique({
-            where: { id: sellerId },
-            select: { displayName: true },
-        })
-        if (!current) throw new NotFoundException('Todavía no tenés perfil de vendedor')
-
-        const nameChanged = current.displayName !== dto.displayName
-
         try {
-            //- El slug propio no cuenta como ocupado: así un cambio de mayúsculas no le agrega "-2"
-            const slug = nameChanged
-                ? await uniqueSlug(dto.displayName, async (candidate) => {
-                    const found = await this.prismaClient.seller.findUnique({
-                        where: { slug: candidate },
-                        select: { id: true },
-                    })
-                    return !!found && found.id !== sellerId
-                })
-                : undefined
-
             const seller = await this.prismaClient.seller.update({
                 where: { id: sellerId },
                 data: {
@@ -208,14 +189,14 @@ export class SellerService {
                     location: dto.location,
                     about: dto.about ?? null,
                     whatsapp: dto.whatsapp ?? null,
-                    ...(slug && { slug }),
                 },
                 select: MINE_SELECT,
             })
             return toMine(seller)
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-                throw new ConflictException('Ese nombre ya está en uso. Probá con otro.')
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === 'P2002') throw new ConflictException('Ese nombre ya está en uso. Probá con otro.')
+                if (error.code === 'P2025') throw new NotFoundException('Todavía no tenés perfil de vendedor')
             }
             throw error
         }

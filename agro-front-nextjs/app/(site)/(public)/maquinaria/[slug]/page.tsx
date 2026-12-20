@@ -137,7 +137,7 @@ async function ListingDetail({ params }: Props) {
         "@context": "https://schema.org",
         "@type": "Product",
         name: listing.title,
-        description: listing.description,
+        ...(listing.description && { description: listing.description }),
         url,
         category,
         ...(images.length > 0 && { image: images }),
