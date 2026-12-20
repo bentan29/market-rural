@@ -27,7 +27,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
 
                     <Separator
                         orientation="vertical"
-                        className="mx-2 data-[orientation=vertical]:h-4"
+                        className="mx-2 my-auto data-[orientation=vertical]:h-6 bg-stone-300"
                     />
 
                     <Suspense fallback={null}>
