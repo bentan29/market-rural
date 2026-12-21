@@ -8,6 +8,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { FavoriteProvider } from "@/features/providers/FavoritesProvider";
 import { SITE_URL } from "@/features/constants/site/url";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/features/constants/site/seo";
+import { GoogleAnalytics } from "@next/third-parties/google"
 
 const roboto = Roboto({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -43,6 +44,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#042f2e",
 }
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -59,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </AuthProvider>
         </NuqsAdapter>
       </body>
+      {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

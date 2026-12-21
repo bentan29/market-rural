@@ -39,7 +39,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
               alt=""
               fill
               priority
-              sizes="(min-width: 1024px) 1100px, 100vw"
+              sizes="(min-width: 768px) 1100px, (min-width: 640px) 945px, 710px"
               className="object-cover"
             />
             <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
