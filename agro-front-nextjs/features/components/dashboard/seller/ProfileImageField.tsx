@@ -110,7 +110,7 @@ export function ProfileImagesEditor({ logoPublicId, bannerPublicId, canUseBanner
             <div className="overflow-hidden rounded-sm border border-white/15 bg-white/5">
 
                 {/* Banner */}
-                <div className="relative aspect-4/1 min-h-28 w-full overflow-hidden bg-linear-to-br from-teal-900 to-teal-800">
+                <div className="relative aspect-44/9 min-h-28 w-full overflow-hidden bg-linear-to-br from-teal-900 to-teal-800">
                     <div
                         aria-hidden
                         className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] bg-size-[22px_22px]"
@@ -215,9 +215,12 @@ export function ProfileImagesEditor({ logoPublicId, bannerPublicId, canUseBanner
                 </div>
             </div>
 
-            <p className="text-xs text-white/50">
-                JPG, PNG o WebP. El logo se muestra en un cuadrado; el banner es panorámico (ej. 1600×400 px) y se recorta al centro.
-            </p>
+            <div className="space-y-1 text-xs text-white/50">
+                <p>JPG, PNG o WebP. El logo se muestra en un cuadrado.</p>
+                <p>
+                    Banner recomendado: 2200 × 450 px. Dejá los textos y lo importante en el centro: en celulares se recortan los costados.
+                </p>
+            </div>
         </div>
     )
 }
