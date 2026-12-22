@@ -24,7 +24,7 @@ export const GlobalNavBar = () => {
                 className="flex h-14 items-center gap-2.5 px-4 md:order-1 md:h-auto md:px-0"
             >
                 <Image
-                    src="/images/logos/simbolo-claro.png"
+                    src="/images/logos/corbench-navidad.png"
                     alt=""
                     width={36}
                     height={36}
