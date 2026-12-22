@@ -13,10 +13,9 @@ export const cloudinaryCardLoader = ({ src, width }: ImageLoaderProps) =>
 export const cloudinaryLoader = ({ src, width }: ImageLoaderProps) =>
     base(`f_auto,q_auto,c_limit,w_${width}`, src)
 
-//- Banner del vendedor: panorámico 44:9 (2200×450, la medida recomendada).
-//- Si la imagen tiene otra proporción, recorta cuidando lo importante (g_auto)
+//- Banner del vendedor: completo, sin recortar (se muestra con object-contain en un contenedor 44:9)
 export const cloudinaryBannerLoader = ({ src, width }: ImageLoaderProps) =>
-    base(`f_auto,q_auto,c_fill,g_auto,ar_44:9,w_${width}`, src)
+    base(`f_auto,q_auto,c_limit,w_${width}`, src)
 
 //- Logo del vendedor: completo, sin recortar (se muestra con object-contain)
 export const cloudinaryLogoLoader = ({ src, width }: ImageLoaderProps) =>

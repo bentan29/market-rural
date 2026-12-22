@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SidebarInset>
                 <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-stone-100 p-4">
 
-                    <SidebarTrigger className="size-8 shrink-0 rounded-sm bg-amber-600 w-fit pr-2 text-white " />
+                    <SidebarTrigger className="md:hidden size-8 shrink-0 rounded-sm bg-amber-600 w-fit pr-2 text-white" />
 
 
                     <Separator

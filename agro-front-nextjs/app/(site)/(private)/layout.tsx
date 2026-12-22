@@ -23,7 +23,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
                 <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-stone-100 px-4">
 
                     {/* Cuadrado perfecto: sin w-fit ni padding asimétrico */}
-                    <SidebarTrigger className="size-8 shrink-0 rounded-sm bg-lime-600 w-fit pr-2 text-white " />
+                    <SidebarTrigger className="md:hidden size-8 shrink-0 rounded-sm bg-lime-600 w-fit pr-2 text-white " />
 
                     <Separator
                         orientation="vertical"

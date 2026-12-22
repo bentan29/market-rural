@@ -29,21 +29,19 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
   return (
     <header className="overflow-hidden rounded-sm border bg-white">
 
-      {/* Banner: más bajo cuando no hay imagen, para no dejar un bloque vacío */}
-      <div className={`relative bg-teal-950 ${hasBanner ? "h-36 sm:h-48 md:h-56" : "h-28 sm:h-36 md:h-40"}`}>
+      {/* Con banner: misma proporción que la imagen (2200×450), se ve entero en cualquier pantalla.
+          Sin banner: alto fijo más bajo, para no dejar un bloque vacío */}
+      <div className={`relative bg-teal-950 ${hasBanner ? "aspect-44/9" : "h-28 sm:h-36 md:h-40"}`}>
         {seller.bannerPublicId ? (
-          <>
-            <Image
-              loader={cloudinaryBannerLoader}
-              src={seller.bannerPublicId}
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 768px) 1100px, (min-width: 640px) 945px, 710px"
-              className="object-cover"
-            />
-            <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
-          </>
+          <Image
+            loader={cloudinaryBannerLoader}
+            src={seller.bannerPublicId}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1024px) 1100px, 100vw"
+            className="object-contain"
+          />
         ) : (
           <div aria-hidden className="absolute inset-0 overflow-hidden bg-linear-to-br from-teal-950 via-teal-900 to-teal-700">
             <div className="absolute -right-12 -top-20 size-72 rounded-full bg-lime-400/15 blur-3xl" />
@@ -52,7 +50,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
           </div>
         )}
 
-        <span className="absolute left-4 top-4 border-l-2 border-brand bg-teal-950/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-white backdrop-blur-sm md:left-6 md:top-5">
+        <span className="absolute left-3 top-3 border-l-2 border-brand bg-teal-950/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-white backdrop-blur-sm sm:left-4 sm:top-4 sm:px-3 sm:py-1 md:left-6 md:top-5">
           Agente
         </span>
       </div>
@@ -63,7 +61,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
           {/* Logo + nombre */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div
-              className={`relative -mt-12 size-24 shrink-0 overflow-hidden rounded-sm border-4 border-white shadow-sm md:-mt-14 md:size-28 ${seller.logoPublicId ? "bg-white" : "bg-brand"
+              className={`relative -mt-10 size-20 shrink-0 overflow-hidden rounded-sm border-4 border-white shadow-sm sm:-mt-12 sm:size-24 md:-mt-14 md:size-28 ${seller.logoPublicId ? "bg-white" : "bg-brand"
                 }`}
             >
               {seller.logoPublicId ? (
@@ -76,7 +74,7 @@ export function AgentHeader({ seller }: { seller: PublicSeller }) {
                   className="object-contain"
                 />
               ) : (
-                <span className="grid size-full place-items-center text-3xl font-bold text-brand-foreground">
+                <span className="grid size-full place-items-center text-2xl font-bold text-brand-foreground sm:text-3xl">
                   {initials(seller.displayName)}
                 </span>
               )}

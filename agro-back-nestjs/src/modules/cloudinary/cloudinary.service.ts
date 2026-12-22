@@ -13,8 +13,8 @@ export type ProfileImageKind = 'logo' | 'banner'
 const PROFILE_TRANSFORMATION: Record<ProfileImageKind, string> = {
     //- Sin recortar: un logo rectangular no se corta
     logo: 'c_limit,w_800,h_800',
-    //- Panorámico 4:1, centrado en lo importante
-    banner: 'c_fill,g_auto,w_1600,h_400',
+    //- Sin recortar: se guarda entero (medida recomendada 2200×450); solo se achica si viene más grande
+    banner: 'c_limit,w_2200,h_2200',
 }
 
 @Injectable()
