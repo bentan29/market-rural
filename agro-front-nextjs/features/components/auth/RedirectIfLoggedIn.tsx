@@ -9,13 +9,15 @@ const safeNext = (raw?: string | string[]) =>
 
 type Props = {
     searchParams: Promise<{ next?: string | string[] }>
+    //- Lo que solo debe verse si NO hay sesión (el formulario). Con sesión nunca se muestra
+    children?: React.ReactNode
 }
 
 //- Le pregunta al backend (no al JWT): con cookies de un usuario borrado o una sesión revocada devuelve null
-export async function RedirectIfLoggedIn({ searchParams }: Props) {
+export async function RedirectIfLoggedIn({ searchParams, children }: Props) {
     const [user, { next }] = await Promise.all([getCurrentUser(), searchParams])
 
     if (user) redirect(safeNext(next))
 
-    return null
+    return <>{children}</>
 }
