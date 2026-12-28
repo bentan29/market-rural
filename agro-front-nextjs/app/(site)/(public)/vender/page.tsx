@@ -57,7 +57,6 @@ const BENEFITS = [
 
 
 
-const HERO_IMAGE1 = "/images/banner/img-banner.jpg"
 const HERO_IMAGE = "/images/banner/banner2.png"
 
 export default function VenderPage() {
@@ -75,10 +74,10 @@ export default function VenderPage() {
           priority
           sizes="100vw"
           className="
-      pointer-events-none object-cover object-right
-      opacity-50 md:opacity-100
-      mask-[linear-gradient(to_right,transparent_5%,black_75%)]
-    "
+            pointer-events-none object-cover object-right
+            opacity-50 md:opacity-100
+            mask-[linear-gradient(to_right,transparent_5%,black_75%)]
+          "
         />
 
         {/* Velo: asegura el contraste del texto sobre la foto */}
@@ -127,7 +126,7 @@ export default function VenderPage() {
       </section>
 
       {/* 3. Beneficios */}
-      <section className="bg-muted/40">
+      <section className="bg-muted">
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:px-16">
           <span className="border-l-2 border-brand pl-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
             Por qué Corbench

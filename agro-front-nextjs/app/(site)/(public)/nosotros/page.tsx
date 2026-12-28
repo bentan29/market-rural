@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { COUNTRIES_SENTENCE } from "@/features/constants/catalog/countries"
 import { cn } from "@/lib/utils"
 import { LEGAL } from "@/features/constants/site/legal"
 import { createMetadata } from "@/features/constants/site/seo"
+import { ContactUsForm } from "@/features/components/nosotos/ContactUsForm"
 
 export const metadata: Metadata = createMetadata({
     title: "Nosotros",
@@ -65,22 +67,44 @@ const TIPS = [
     "Acordá por escrito las condiciones: precio, entrega y garantías.",
 ] as const
 
+const HERO_IMAGE = "/images/banner/banner2.png"
+
 const eyebrow = "flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em]"
 
 export default function NosotrosPage() {
     return (
         <div className="bg-background">
 
-            <header className="bg-teal-950 text-white">
-                <div className="mx-auto max-w-4xl px-6 py-16 md:px-8 md:py-24">
+            {/* Encabezado: misma imagen, mismo alto y misma estructura que el hero de /vender */}
+            <header className="relative overflow-hidden bg-teal-950 text-white md:min-h-[min(500px,calc(100svh-64px))]">
+
+                {/* La imagen se ancla a la derecha: si hay que recortar, se recorta por la izquierda */}
+                <Image
+                    src={HERO_IMAGE}
+                    alt=""
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="
+                        pointer-events-none object-cover object-right
+                        opacity-50 md:opacity-100
+                        mask-[linear-gradient(to_right,transparent_5%,black_75%)]
+                    "
+                />
+
+                {/* Velo: asegura el contraste del texto sobre la foto */}
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-teal-950 via-teal-950/70 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-black/50 to-transparent" />
+
+                <div className="relative z-10 mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center gap-6 px-6 py-16 md:px-16">
                     <p className={cn(eyebrow, "text-white/70")}>
                         <span aria-hidden className="h-px w-10 bg-lime-400" />
                         Nosotros
                     </p>
-                    <h1 className="mt-5 max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
+                    <h1 className="max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
                         Ponemos a la maquinaria en contacto con <span className="text-lime-400">quien la necesita.</span>
                     </h1>
-                    <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">
+                    <p className="max-w-xl text-lg text-white/75 md:text-xl">
                         {LEGAL.brand} es un marketplace de maquinaria y repuestos: quien tiene algo para vender o alquilar
                         lo publica, y quien lo busca lo encuentra y le escribe directo, en {COUNTRIES_SENTENCE}.
                     </p>
@@ -207,20 +231,34 @@ export default function NosotrosPage() {
                     </section>
                 )}
 
-                <section aria-labelledby="contacto" className="border-t border-teal-900/10 pt-10">
-                    <h2 id="contacto" className="text-2xl font-semibold tracking-tight text-teal-950">
-                        ¿Dudas o sugerencias?
-                    </h2>
-                    <p className="mt-3 max-w-2xl text-foreground/80">
-                        Si tenés una consulta, una idea o querés reportar una publicación, escribinos a{" "}
-                        <a
-                            href={`mailto:${LEGAL.contactEmail}`}
-                            className="font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700"
-                        >
-                            {LEGAL.contactEmail}
-                        </a>
-                        .
-                    </p>
+                <section
+                    aria-labelledby="contacto"
+                    className="grid gap-8 border-t border-teal-900/10 pt-10 md:grid-cols-5 md:gap-12"
+                >
+                    <div className="md:col-span-2">
+                        <h2 id="contacto" className="text-2xl font-semibold tracking-tight text-teal-950">
+                            ¿Dudas o sugerencias?
+                        </h2>
+                        <p className="mt-3 text-foreground/80">
+                            Escribinos y te respondemos por email. No hace falta tener una cuenta. También podés
+                            reportar una publicación desde acá.
+                        </p>
+                        <p className="mt-4 text-sm text-foreground/70">
+                            O directamente a{" "}
+                            <a
+                                href={`mailto:${LEGAL.contactEmail}`}
+                                className="font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700"
+                            >
+                                {LEGAL.contactEmail}
+                            </a>
+                            .
+                        </p>
+                    </div>
+
+                    <div className="md:col-span-3">
+                        <ContactUsForm />
+                    </div>
+                    
                 </section>
             </div>
         </div>

@@ -16,6 +16,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { InquiryModule } from './modules/inquiry/inquiry.module';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { ContactUsModule } from './modules/contact-us/contactUs.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { AdminModule } from './modules/admin/admin.module';
     SubscriptionModule,
     FavoritesModule,
     AdminModule,
+    ContactUsModule,
 
     //? BullMQ
     BullModule.forRoot({
