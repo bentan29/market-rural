@@ -16,11 +16,14 @@ export async function sendContactAction(values: ContactValues): Promise<ContactR
         return { ok: false, message: parsed.error.issues[0]?.message ?? "Datos inválidos" }
     }
 
+    // console.log("[contact] ref_code:", JSON.stringify(parsed.data.ref_code), "| API:", API)
+
+
     //- Campo trampa completo: se responde "bien" sin hacer nada, para que el bot no sepa que lo detectamos
     if (parsed.data.ref_code) return { ok: true }
 
     if (!API) {
-        console.error("sendContactAction: falta API_URL")
+        // console.error("sendContactAction: falta API_URL")
         return { ok: false, message: "No pudimos enviar tu mensaje. Probá de nuevo más tarde." }
     }
 
@@ -44,6 +47,7 @@ export async function sendContactAction(values: ContactValues): Promise<ContactR
             cache: "no-store",
             signal: AbortSignal.timeout(15_000),
         })
+        // console.log("[contact] respuesta:", res.status, `${API}/contact`)
         const body = await readJson<{ message?: string | string[] }>(res)
 
         if (!res.ok) {
