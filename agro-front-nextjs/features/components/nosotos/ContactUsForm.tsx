@@ -19,7 +19,7 @@ const DEFAULT_VALUES: ContactValues = {
     email: "",
     phone: "",
     message: "",
-    company: "",
+    ref_code: "",
 }
 
 export function ContactUsForm() {
@@ -64,7 +64,7 @@ export function ContactUsForm() {
 
                     {/* Campo trampa: fuera de pantalla, sin foco y ignorado por lectores de pantalla */}
                     <div aria-hidden className="absolute -left-2499.75 h-0 w-0 overflow-hidden">
-                        <input type="text" tabIndex={-1} autoComplete="off" {...form.register("company")} />
+                        <input type="text" tabIndex={-1} autoComplete="off" {...form.register("ref_code")} />
                     </div>
 
                     <Controller

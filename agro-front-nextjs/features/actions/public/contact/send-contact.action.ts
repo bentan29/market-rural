@@ -17,7 +17,7 @@ export async function sendContactAction(values: ContactValues): Promise<ContactR
     }
 
     //- Campo trampa completo: se responde "bien" sin hacer nada, para que el bot no sepa que lo detectamos
-    if (parsed.data.company) return { ok: true }
+    if (parsed.data.ref_code) return { ok: true }
 
     if (!API) {
         console.error("sendContactAction: falta API_URL")

@@ -23,7 +23,7 @@ export const contactSchema = z.object({
         .min(10, "Contanos un poco más (mínimo 10 caracteres)")
         .max(1000, "Máximo 1000 caracteres"),
     //- Campo trampa anti-spam: una persona real lo deja vacío
-    company: z.string(),
+    ref_code: z.string(),
 })
 
 export type ContactValues = z.infer<typeof contactSchema>
