@@ -13,9 +13,15 @@ type Props = {
     searchParams: Promise<{ next?: string | string[] }>
 }
 
-//- Mismo tamaño aproximado que el formulario: no salta nada cuando aparece
+//- Mismo tamaño aproximado que la tarjeta: no salta nada cuando aparece
 function LoginSkeleton() {
-    return <div aria-hidden className="h-112 animate-pulse rounded-sm border border-white/15 bg-white/5" />
+    return <div aria-hidden className="h-176 animate-pulse rounded-md bg-white/10" />
+}
+
+//- Lee ?next= (lo agrega proxy.ts) para volver a donde estaba la persona después de ingresar
+async function LoginContent({ searchParams }: Props) {
+    const { next } = await searchParams
+    return <LoginFormApp next={Array.isArray(next) ? next[0] : next} />
 }
 
 export default function LoginPage({ searchParams }: Props) {
@@ -24,14 +30,14 @@ export default function LoginPage({ searchParams }: Props) {
 
             <AuthBackground />
 
-            <div className="relative z-10 w-full max-w-md">
+            <div className="relative z-10 w-full max-w-4xl">
                 {/* Lee cookies y consulta al backend: el formulario solo se muestra si NO hay sesión */}
                 <Suspense fallback={<LoginSkeleton />}>
                     <RedirectIfLoggedIn searchParams={searchParams}>
-                        <LoginFormApp />
+                        <LoginContent searchParams={searchParams} />
                     </RedirectIfLoggedIn>
                 </Suspense>
             </div>
         </div>
-    );
+    )
 }

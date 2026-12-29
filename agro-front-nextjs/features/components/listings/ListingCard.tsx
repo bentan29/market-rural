@@ -1,4 +1,3 @@
-
 "use client"
 
 import Image from "next/image"
@@ -45,7 +44,7 @@ const operationConfig = {
     },
     RENT: {
         label: "En alquiler",
-        className: "bg-blue-950 text-white",
+        className: "bg-teal-800 text-white",
     },
 } as const
 
@@ -146,7 +145,7 @@ export function ListingCard({ listing }: Props) {
                 "group relative isolate gap-0 overflow-hidden rounded-sm",
                 "border border-stone-200 bg-white p-0 text-stone-900 shadow-none",
                 "transition-all duration-300",
-                "hover:-translate-y-1 hover:border-stone-300 hover:shadow-lg hover:shadow-stone-900/5"
+                "hover:-translate-y-1 hover:border-stone-300 hover:shadow-lg hover:shadow-stone-900/10"
             )}
         >
             {/* Enlace principal: toda la card */}
@@ -157,7 +156,7 @@ export function ListingCard({ listing }: Props) {
             />
 
             {/* Imagen */}
-            <div className="relative z-10 aspect-4/3 overflow-hidden bg-stone-100 pointer-events-none">
+            <div className="pointer-events-none relative z-10 aspect-4/3 overflow-hidden bg-stone-100">
                 {coverImageId ? (
                     <Image
                         loader={cloudinaryCardLoader}
@@ -172,8 +171,8 @@ export function ListingCard({ listing }: Props) {
                         <HugeiconsIcon icon={TractorIcon} size={48} strokeWidth={1.2} />
                     </div>
                 )}
-                {/* Degradado inferior */}
-                <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/45 to-transparent" />
+                {/* Degradado inferior: asegura que se lea la categoría */}
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/55 to-transparent" />
 
                 {/* Badges */}
                 <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
@@ -214,11 +213,11 @@ export function ListingCard({ listing }: Props) {
             </div>
 
             {/* Información */}
-            <div className="relative z-10 space-y-4 p-4 pointer-events-none">
+            <div className="pointer-events-none relative z-10 space-y-4 p-4">
 
                 {/* Título y ubicación */}
                 <div className="space-y-2">
-                    <h3 className="line-clamp-2 min-h-11 text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-emerald-800">
+                    <h3 className="line-clamp-2 min-h-11 text-base font-semibold leading-snug tracking-tight text-stone-900 transition-colors group-hover:text-teal-900">
                         {title}
                     </h3>
 
@@ -265,7 +264,7 @@ export function ListingCard({ listing }: Props) {
                                 {label}
                             </dt>
 
-                            <dd className="max-w-full truncate text-xs font-semibold tabular-nums">
+                            <dd className="max-w-full truncate text-xs font-semibold tabular-nums text-stone-900">
                                 {value}
                             </dd>
                         </div>
@@ -275,11 +274,11 @@ export function ListingCard({ listing }: Props) {
                 {/* Precio y CTA */}
                 <div className="flex items-end justify-between gap-2">
                     <div className="min-w-0">
-                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-400">
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">
                             {operation === "RENT" ? "Precio de alquiler" : "Precio de venta"}
                         </p>
 
-                        <p className={cn("truncate font-bold leading-tight tracking-tight tabular-nums", price === null ? "text-base text-stone-600" : "text-xl")}>
+                        <p className={cn("truncate font-bold leading-tight tracking-tight tabular-nums text-stone-900", price === null ? "text-base text-stone-600" : "text-xl")}>
                             {formattedPrice}
 
                             {operation === "RENT" && rentPeriod && (
@@ -297,7 +296,7 @@ export function ListingCard({ listing }: Props) {
                             "rounded-sm bg-stone-950 px-3 py-2.5",
                             "text-xs font-semibold text-white",
                             "transition-colors duration-200",
-                            "hover:bg-emerald-800",
+                            "hover:bg-teal-900",
                             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                         )}
                     >
@@ -313,13 +312,15 @@ export function ListingCard({ listing }: Props) {
                 </div>
             </div>
 
-            {/* Perfil del vendedor */}
-            <div className="relative z-10 flex items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-4 py-3">
+            {/* Perfil del vendedor: franja gris que separa la publicación de quien la publica */}
+            <div className="relative z-10 flex items-center justify-between gap-2 border-t border-stone-200 bg-stone-100 px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span
                         className={cn(
-                            "relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm text-[11px] font-bold text-stone-700",
-                            seller?.logoPublicId ? "border border-stone-200 bg-white" : "bg-stone-200"
+                            "relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-sm text-[11px] font-bold",
+                            seller?.logoPublicId
+                                ? "border border-stone-200 bg-white text-stone-700"
+                                : "bg-teal-950 text-white"
                         )}
                     >
                         {seller?.logoPublicId ? (
@@ -328,7 +329,7 @@ export function ListingCard({ listing }: Props) {
                                 src={seller.logoPublicId}
                                 alt=""
                                 fill
-                                sizes="32px"
+                                sizes="36px"
                                 className="object-contain"
                             />
                         ) : (
@@ -337,11 +338,11 @@ export function ListingCard({ listing }: Props) {
                     </span>
 
                     <div className="min-w-0">
-                        <p className="text-[10px] text-stone-400">
+                        <p className="text-[10px] uppercase tracking-wider text-stone-500">
                             Publicado por
                         </p>
 
-                        <p className="truncate text-xs font-semibold text-stone-800">
+                        <p className="truncate text-xs font-semibold text-stone-900">
                             {sellerName}
                         </p>
                     </div>
@@ -352,9 +353,9 @@ export function ListingCard({ listing }: Props) {
                         href={`/agente/${sellerSlug}`}
                         aria-label={`Ver perfil de ${sellerName}`}
                         className={cn(
-                            "pointer-events-auto inline-flex shrink-0 items-center gap-1",
-                            "rounded-sm px-2 py-2 text-xs font-semibold text-emerald-800",
-                            "transition-colors hover:bg-emerald-50 hover:text-emerald-950",
+                            "pointer-events-auto inline-flex shrink-0 items-center gap-1 bg-white",
+                            "rounded-sm p-2 text-xs font-semibold text-teal-700",
+                            "transition-colors hover:bg-lime-200 hover:text-teal-900",
                             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                         )}
                     >
@@ -367,7 +368,7 @@ export function ListingCard({ listing }: Props) {
                         />
                     </Link>
                 ) : (
-                    <span className="text-xs text-stone-400">
+                    <span className="text-xs text-stone-500">
                         Vendedor
                     </span>
                 )}

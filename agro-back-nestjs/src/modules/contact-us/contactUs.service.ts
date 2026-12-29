@@ -1,10 +1,11 @@
 import { HttpException, HttpStatus, Injectable, InternalServerErrorException, Logger } from '@nestjs/common'
-import { Resend } from 'resend'
 import { CreateContactDto } from './dto/create-contact.dto'
+import { MailService } from '../mail/mail.service'
 
 const WINDOW_MS = 60 * 60 * 1000 // 1 hora
 const MAX_PER_IP = 5
 const MAX_GLOBAL = 60
+const CONTACT_TO = 'info@corbench.com'
 
 const escapeHtml = (value: string) =>
     value
@@ -22,20 +23,18 @@ export class ContactUsService {
     private readonly hitsByIp = new Map<string, number[]>()
     private globalHits: number[] = []
 
+    constructor(private readonly mail: MailService) {}
+
     async send(dto: CreateContactDto, ip: string): Promise<void> {
         //- Campo trampa lleno: se responde "bien" sin enviar nada, para que el bot no sepa que lo detectamos
         if (dto.company) return
 
         this.checkRate(ip)
 
-        const apiKey = process.env.RESEND_API_KEY
-        if (!apiKey) {
-            this.logger.error('Falta RESEND_API_KEY')
+        if (!this.mail.isConfigured()) {
+            this.logger.error('Mail no configurado (RESEND_API_KEY / MAIL_FROM)')
             throw new InternalServerErrorException('No pudimos enviar tu mensaje. Probá de nuevo más tarde.')
         }
-
-        const to = process.env.CONTACT_TO ?? 'info@corbench.com'
-        const from = process.env.CONTACT_FROM ?? 'Corbench <no-reply@corbench.com>'
 
         const { name, email, phone, message } = dto
 
@@ -52,18 +51,14 @@ export class ContactUsService {
         const text = `Nuevo mensaje desde Corbench\n\nNombre: ${name}\nEmail: ${email}\nTeléfono: ${phone}\n\nMensaje:\n${message}`
 
         try {
-            const resend = new Resend(apiKey)
-            const { error } = await resend.emails.send({
-                from,
-                to,
+            await this.mail.send({
+                to: CONTACT_TO,
                 //- Al responder el mail, la respuesta va directo a quien escribió
                 replyTo: email,
                 subject: `Contacto web: ${name}`,
                 html,
                 text,
             })
-
-            if (error) throw new Error(error.message)
         } catch (error) {
             this.logger.error(`No se pudo enviar el mail de contacto: ${(error as Error).message}`)
             throw new InternalServerErrorException('No pudimos enviar tu mensaje. Probá de nuevo más tarde.')
